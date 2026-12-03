@@ -1,0 +1,19 @@
+{
+  "name": "github-vibe-stats",
+  "version": "1.0.0",
+  "description": "GitHub README cards for real language stats and a little AI coding humor.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.js",
+    "previews": "node scripts/previews.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OpenBigc/github-vibe-stats.git"
+  }
+}

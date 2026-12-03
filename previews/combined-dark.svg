@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="222" viewBox="0 0 404 222" role="img" aria-labelledby="card-title card-description">
+  <title id="card-title">GitHub Vibe Stats</title>
+  <desc id="card-description">Public repository languages: JavaScript 81.93%, TypeScript 8.72%, Java 3.56%, Dart 3.40%, Python 2.01%, Jupyter Notebook 0.37%. Playful, self-reported fields: Most Proficient Language: Natural Language, Favorite Compiler: AI</desc>
+  <style>
+    text { font: 400 13px 'Segoe UI', Ubuntu, sans-serif; fill: #9198a1; }
+    .header { font-size: 18px; font-weight: 600; fill: #4493f8; }
+    .label { font-weight: 600; }
+    .legend { font-size: 12px; }
+  </style>
+  <rect x=".5" y=".5" rx="4.5" width="403" height="221" fill="#0d1117" stroke="#3d444d" stroke-opacity="1"/>
+  <text class="header" x="25" y="35">GitHub Vibe Stats</text>
+  <g color="#9198a1"><defs><clipPath id="language-bar"><rect x="25" y="54" width="354" height="8" rx="4"/></clipPath></defs>
+    <g clip-path="url(#language-bar)"><rect x="25" y="54" width="290.0483116572782" height="8" fill="#f1e05a"/><rect x="315.0483116572782" y="54" width="30.8642731054097" height="8" fill="#3178c6"/><rect x="345.9125847626879" y="54" width="12.589731020127516" height="8" fill="#b07219"/><rect x="358.50231578281546" y="54" width="12.042998944602774" height="8" fill="#00B4AB"/><rect x="370.54531472741826" y="54" width="7.127317100597747" height="8" fill="#3572A5"/><rect x="377.672631828016" y="54" width="1.3273681719840649" height="8" fill="#DA5B0B"/></g>
+    <g data-language="JavaScript">
+      <circle cx="30" cy="84" r="5" fill="#f1e05a"/>
+      <text x="40" y="88" class="legend label">JavaScript</text>
+      <text x="172.79999999999998" y="88" class="legend" text-anchor="end">81.93%</text>
+    </g>
+<g data-language="TypeScript">
+      <circle cx="30" cy="107" r="5" fill="#3178c6"/>
+      <text x="40" y="111" class="legend label">TypeScript</text>
+      <text x="172.79999999999998" y="111" class="legend" text-anchor="end">8.72%</text>
+    </g>
+<g data-language="Java">
+      <circle cx="30" cy="130" r="5" fill="#b07219"/>
+      <text x="40" y="134" class="legend label">Java</text>
+      <text x="172.79999999999998" y="134" class="legend" text-anchor="end">3.56%</text>
+    </g>
+<g data-language="Dart">
+      <circle cx="193.79999999999998" cy="84" r="5" fill="#00B4AB"/>
+      <text x="203.79999999999998" y="88" class="legend label">Dart</text>
+      <text x="375" y="88" class="legend" text-anchor="end">3.40%</text>
+    </g>
+<g data-language="Python">
+      <circle cx="193.79999999999998" cy="107" r="5" fill="#3572A5"/>
+      <text x="203.79999999999998" y="111" class="legend label">Python</text>
+      <text x="375" y="111" class="legend" text-anchor="end">2.01%</text>
+    </g>
+<g data-language="Jupyter Notebook">
+      <circle cx="193.79999999999998" cy="130" r="5" fill="#DA5B0B"/>
+      <text x="203.79999999999998" y="134" class="legend label">Jupyter Notebook</text>
+      <text x="375" y="134" class="legend" text-anchor="end">0.37%</text>
+    </g><path d="M 25 150 h 354" stroke="currentColor" stroke-opacity=".18"/><g data-field="proficient_language">
+      <text x="25" y="175" class="label">Most Proficient Language</text>
+      <text x="379" y="175" class="" text-anchor="end">Natural Language</text>
+    </g>
+<g data-field="favorite_compiler">
+      <text x="25" y="198" class="label">Favorite Compiler</text>
+      <text x="379" y="198" class="" text-anchor="end">AI</text>
+    </g></g>
+</svg>
