@@ -1,5 +1,7 @@
 # GitHub Vibe Stats
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 SVG cards for your GitHub profile. Show your most proficient language, your self-reported most used AI, and the real language breakdown of your public repositories.
 
 [![Tests](https://github.com/OpenBigc/github-vibe-stats/actions/workflows/test.yml/badge.svg)](https://github.com/OpenBigc/github-vibe-stats/actions/workflows/test.yml)
@@ -11,7 +13,7 @@ SVG cards for your GitHub profile. Show your most proficient language, your self
 | --- | --- |
 | ![DeepSeek on the light theme](previews/light/deepseek.svg) | ![DeepSeek on the dark theme](previews/dark/deepseek.svg) |
 
-These cards use real public language data for `OpenBigc`. For each of the other AI names, the public preview uses its text-only card and the Atlas link shows the original artwork. The local import generates the full avatar-bearing cards for all seven characters in both themes.
+The cards show real GitHub language data. The other public previews show the AI name, with the character artwork linked in the table. Local import produces avatar cards for all seven characters in both themes.
 
 | AI | Accepted names | Light card | Dark card | Artwork |
 | --- | --- | --- | --- | --- |
@@ -25,25 +27,25 @@ These cards use real public language data for `OpenBigc`. For each of the other 
 
 ## Embed a card
 
-Use `/api/vibe-stats` on your deployment. The original `/api/ai-top-langs` and `/api/combined` routes also render the updated card.
+Replace `YOUR-DEPLOYMENT` with your deployment's Vercel project name and `YOUR-GITHUB-USERNAME` with your GitHub login. Use `/api/vibe-stats` for new embeds. The `/api/ai-top-langs` and `/api/combined` routes also render the card.
 
 ```markdown
-![GitHub Vibe Stats](https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=OpenBigc&most_used_ai=claude&theme=default)
+![GitHub Vibe Stats](https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=claude&theme=default)
 ```
 
-Show the bundled DeepSeek avatar with GitHub's theme preference.
+Show the bundled DeepSeek avatar in the reader's preferred color scheme.
 
 ```html
 <picture>
   <source media="(prefers-color-scheme: dark)"
-          srcset="https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=OpenBigc&amp;most_used_ai=deepseek&amp;theme=dark_github">
+          srcset="https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=dark_github">
   <img alt="GitHub Vibe Stats"
-       src="https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=OpenBigc&amp;most_used_ai=deepseek&amp;theme=default">
+       src="https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=default">
 </picture>
 ```
 
 ```markdown
-![GitHub Vibe Stats](https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=OpenBigc&most_used_ai=Claude%20Code&show_avatar=false&langs_count=5&hide_border=true)
+![GitHub Vibe Stats](https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=Claude%20Code&show_avatar=false&langs_count=5&hide_border=true)
 ```
 
 ## API options
@@ -63,7 +65,7 @@ Show the bundled DeepSeek avatar with GitHub's theme preference.
 | `bg_color` | Hex RGB/RGBA or a gradient such as `30,0d1117,21262d`. |
 | `cache_seconds` | 36,000 seconds. Clamped to 14,400–864,000. |
 
-GitHub reports language bytes for the user's public, owned, non-fork repositories. The card sums bytes by language and calculates shares over the displayed languages. `most_used_ai` and `proficient_language` are user-provided values and do not affect that calculation. Custom AI names and unavailable avatars use text only.
+GitHub reports language bytes for the user's public, owned, non-fork repositories. The card sums bytes by language and calculates each share using the total bytes of the displayed languages. The `most_used_ai` and `proficient_language` fields display user-provided values. Custom AI names and unavailable avatars use text only.
 
 All routes support `GET` and `HEAD`. Errors return SVG with their HTTP status and `Cache-Control: no-store`. When GitHub reaches its rate limit, the app can serve previously cached language data, or return `429` with `Retry-After`.
 
@@ -72,7 +74,7 @@ All routes support `GET` and `HEAD`. Errors return SVG with their HTTP status an
 Use the deploy button and set `GITHUB_TOKEN` to a GitHub token with read access to public repositories. A public deployment includes the DeepSeek avatar under CC BY-NC-SA 4.0 for noncommercial use. The other six avatars are available through local import.
 
 ```sh
-npm run smoke -- https://YOUR-DEPLOYMENT.vercel.app OpenBigc
+npm run smoke -- https://YOUR-DEPLOYMENT.vercel.app YOUR-GITHUB-USERNAME
 ```
 
 ## Run locally
@@ -97,16 +99,16 @@ python scripts/prepare-avatars.py --local
 Set `VIBE_LOCAL_AVATARS=1` in `.env` and restart the local server to use all seven avatars. For previews, pass your GitHub token in the environment or keep it in `.env`.
 
 ```sh
-node --env-file-if-exists=.env scripts/previews.js OpenBigc --local
-node scripts/smoke.js http://127.0.0.1:3000 OpenBigc --local
+node --env-file-if-exists=.env scripts/previews.js YOUR-GITHUB-USERNAME --local
+node scripts/smoke.js http://127.0.0.1:3000 YOUR-GITHUB-USERNAME --local
 ```
 
 Open `assets/local/cards/index.html` to see the actual SVG cards in both themes and `assets/local/avatars-all.png` to inspect the individual crops. Running the preview script without `--local` regenerates the public README previews.
 
 ## Licenses and credit
 
-The [GPT card on the OpenBigc profile](https://github.com/OpenBigc/OpenBigc/blob/main/assets/gpt-vibe-stats.svg) uses ZipZipPipe's GPT character design and SelinLee's chibi turnaround. The front view was cropped and the background removed for noncommercial display. [Original design and creator terms](https://www.pixiv.net/artworks/148186519) [AI Moe Atlas turnaround and source](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#openai)
-
 The software is [MIT licensed](LICENSE). The [artwork license and per-character attribution](assets/LICENSE-ARTWORK.md) cover the PNGs and images embedded in cards separately. The turnarounds come from [SelinLee's AI Moe Atlas](https://github.com/selinlee/ai-moe-atlas), with community design credits documented per character.
+
+The GPT character design is by ZipZipPipe, and the chibi turnaround is by SelinLee. The avatar crop uses the front view with the background removed. The creator's terms require attribution and noncommercial use. [Original design and creator terms](https://www.pixiv.net/artworks/148186519) [AI Moe Atlas turnaround and source](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#openai)
 
 The theme catalog and cache conventions come from [github-stats-extended](https://github.com/stats-organization/github-stats-extended/tree/efe757c2fd2f4fdc60f026ad9d00655df3d549bf). The SVG frame and language aggregation are adapted from [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats/tree/54a7985aeefda00d5eadb55b80c17c7f976c37d2).
