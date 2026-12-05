@@ -19,7 +19,7 @@
 | --- | --- | --- | --- | --- |
 | GPT | `gpt`、`chatgpt`、`openai`、`codex` | [查看](previews/light/openai.svg) | [查看](previews/dark/openai.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#openai)，本地导入 |
 | Claude | `claude`、`claude-code`、`anthropic` | [查看](previews/light/claude.svg) | [查看](previews/dark/claude.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#claude)，本地导入 |
-| DeepSeek | `deepseek`、`deep-seek` | [查看](previews/light/deepseek.svg) | [查看](previews/dark/deepseek.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#deepseek)，随项目提供，限非商用 |
+| DeepSeek | `deepseek`、`deep-seek` | [查看](previews/light/deepseek.svg) | [查看](previews/dark/deepseek.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#deepseek)，随项目提供 |
 | Gemini | `gemini`、`google-gemini` | [查看](previews/light/gemini.svg) | [查看](previews/dark/gemini.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#gemini)，本地导入 |
 | Kimi | `kimi`、`moonshot`、`moonshot-ai` | [查看](previews/light/kimi.svg) | [查看](previews/dark/kimi.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#kimi)，本地导入 |
 | Qwen | `qwen`、`tongyi`、`tongyi-qianwen` | [查看](previews/light/qwen.svg) | [查看](previews/dark/qwen.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#qwen)，本地导入 |
@@ -45,7 +45,7 @@ GitHub 用户名：YOUR-GITHUB-USERNAME
    把生成的 SVG 保存到主页仓库的 assets/github-vibe-stats.svg。
    在 README 中引用线上地址或本地 SVG 的相对路径。凭据仅放在环境变量中。
 3. 确认接口返回 HTTP 200 和 SVG 卡片，检查所选 AI 和语言分布
-   或预期的空状态。按项目的素材使用条件发布图片，并保留所需署名。
+   或预期的空状态。
 4. 更新个人主页 README，缺少 README.md 时创建。已有 Vibe Stats 卡片
    则替换，否则在已有统计附近添加一次。保留 README 的其他内容。提交并推送，
    如果默认分支受保护，则创建 PR。
@@ -99,7 +99,7 @@ GitHub 用户名：YOUR-GITHUB-USERNAME
 
 ## 部署到 Vercel
 
-点击文档顶部的部署按钮，并将 `GITHUB_TOKEN` 设置为可读取公开仓库的 GitHub 令牌。公开部署自带 DeepSeek 头像，适用 CC BY-NC-SA 4.0，限非商用。其余六个头像可在本地导入。
+点击文档顶部的部署按钮，并将 `GITHUB_TOKEN` 设置为可读取公开仓库的 GitHub 令牌。部署自带 DeepSeek 头像，其余六个头像可在本地导入。
 
 ```sh
 npm run smoke -- https://YOUR-DEPLOYMENT.vercel.app YOUR-GITHUB-USERNAME
@@ -133,10 +133,11 @@ node scripts/smoke.js http://127.0.0.1:3000 YOUR-GITHUB-USERNAME --local
 
 打开 `assets/local/cards/index.html` 查看深浅色 SVG 卡片，打开 `assets/local/avatars-all.png` 检查角色裁切效果。执行预览脚本时省略 `--local`，可重新生成公开 README 的预览图。
 
-## 许可证与署名
+## 来源
 
-代码采用 [MIT 许可证](LICENSE)。PNG 及 SVG 内嵌角色图适用各自的素材条件，三视图来自 SelinLee 的 AI Moe Atlas。[逐件素材许可证及署名](assets/LICENSE-ARTWORK.md) [AI Moe Atlas 项目](https://github.com/selinlee/ai-moe-atlas)
+- Q 版三视图由 SelinLee 制作。[AI Moe Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/)
+- GPT 角色由 ZipZipPipe 设计。[原画](https://www.pixiv.net/artworks/148186519)
+- SVG 框架和语言统计参考 [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats/tree/54a7985aeefda00d5eadb55b80c17c7f976c37d2)
+- 主题和缓存规则参考 [github-stats-extended](https://github.com/stats-organization/github-stats-extended/tree/efe757c2fd2f4fdc60f026ad9d00655df3d549bf)
 
-GPT 角色由 ZipZipPipe 设计，Q 版三视图由 SelinLee 制作。头像从三视图中裁取正面并去除背景。原作者要求署名和非商用。[原画及作者使用条件](https://www.pixiv.net/artworks/148186519) [AI Moe Atlas 三视图与来源](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#openai)
-
-主题与缓存规则来自 github-stats-extended。SVG 卡片框架和语言统计方式参考 GitHub Readme Stats。[github-stats-extended](https://github.com/stats-organization/github-stats-extended/tree/efe757c2fd2f4fdc60f026ad9d00655df3d549bf) [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats/tree/54a7985aeefda00d5eadb55b80c17c7f976c37d2)
+[代码许可证](LICENSE) | [逐项素材来源及许可证](assets/LICENSE-ARTWORK.md)

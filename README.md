@@ -19,7 +19,7 @@ The cards show real GitHub language data. The other public previews show the AI 
 | --- | --- | --- | --- | --- |
 | GPT | `gpt`, `chatgpt`, `openai`, `codex` | [Light](previews/light/openai.svg) | [Dark](previews/dark/openai.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#openai), local import |
 | Claude | `claude`, `claude-code`, `anthropic` | [Light](previews/light/claude.svg) | [Dark](previews/dark/claude.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#claude), local import |
-| DeepSeek | `deepseek`, `deep-seek` | [Light](previews/light/deepseek.svg) | [Dark](previews/dark/deepseek.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#deepseek), bundled for noncommercial use |
+| DeepSeek | `deepseek`, `deep-seek` | [Light](previews/light/deepseek.svg) | [Dark](previews/dark/deepseek.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#deepseek), bundled |
 | Gemini | `gemini`, `google-gemini` | [Light](previews/light/gemini.svg) | [Dark](previews/dark/gemini.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#gemini), local import |
 | Kimi | `kimi`, `moonshot`, `moonshot-ai` | [Light](previews/light/kimi.svg) | [Dark](previews/dark/kimi.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#kimi), local import |
 | Qwen | `qwen`, `tongyi`, `tongyi-qianwen` | [Light](previews/light/qwen.svg) | [Dark](previews/dark/qwen.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#qwen), local import |
@@ -46,8 +46,7 @@ Deployment URL: YOUR-DEPLOYMENT-URL or none
    assets/github-vibe-stats.svg in the profile repository. Use the live URL
    or the relative SVG path in the README. Keep credentials in the environment.
 3. Check that the endpoint returns HTTP 200 and an SVG card with my chosen AI
-   and language breakdown or the expected empty state. Publish only artwork
-   permitted by the project's artwork terms, with the required credits.
+   and language breakdown or the expected empty state.
 4. Update the profile README, creating README.md if needed. Replace an existing
    Vibe Stats card or add it once alongside any existing stats. Preserve the rest.
    Commit and push the update, or open a PR if the default branch is protected.
@@ -101,7 +100,7 @@ All routes support `GET` and `HEAD`. Errors return SVG with their HTTP status an
 
 ## Deploy to Vercel
 
-Use the deploy button and set `GITHUB_TOKEN` to a GitHub token with read access to public repositories. A public deployment includes the DeepSeek avatar under CC BY-NC-SA 4.0 for noncommercial use. The other six avatars are available through local import.
+Use the deploy button and set `GITHUB_TOKEN` to a GitHub token with read access to public repositories. The deployment includes the DeepSeek avatar. The other six avatars are available through local import.
 
 ```sh
 npm run smoke -- https://YOUR-DEPLOYMENT.vercel.app YOUR-GITHUB-USERNAME
@@ -135,10 +134,11 @@ node scripts/smoke.js http://127.0.0.1:3000 YOUR-GITHUB-USERNAME --local
 
 Open `assets/local/cards/index.html` to see the actual SVG cards in both themes and `assets/local/avatars-all.png` to inspect the individual crops. Running the preview script without `--local` regenerates the public README previews.
 
-## Licenses and credit
+## Sources
 
-The software is [MIT licensed](LICENSE). The [artwork license and per-character attribution](assets/LICENSE-ARTWORK.md) cover the PNGs and images embedded in cards separately. The turnarounds come from [SelinLee's AI Moe Atlas](https://github.com/selinlee/ai-moe-atlas), with community design credits documented per character.
+- SelinLee created the chibi turnaround sheets. [AI Moe Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/)
+- ZipZipPipe designed the GPT character. [Original artwork](https://www.pixiv.net/artworks/148186519)
+- The SVG frame and language aggregation come from [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats/tree/54a7985aeefda00d5eadb55b80c17c7f976c37d2).
+- The themes and cache rules come from [github-stats-extended](https://github.com/stats-organization/github-stats-extended/tree/efe757c2fd2f4fdc60f026ad9d00655df3d549bf).
 
-The GPT character design is by ZipZipPipe, and the chibi turnaround is by SelinLee. The avatar crop uses the front view with the background removed. The creator's terms require attribution and noncommercial use. [Original design and creator terms](https://www.pixiv.net/artworks/148186519) [AI Moe Atlas turnaround and source](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#openai)
-
-The theme catalog and cache conventions come from [github-stats-extended](https://github.com/stats-organization/github-stats-extended/tree/efe757c2fd2f4fdc60f026ad9d00655df3d549bf). The SVG frame and language aggregation are adapted from [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats/tree/54a7985aeefda00d5eadb55b80c17c7f976c37d2).
+[Code license](LICENSE) | [Artwork credits and licenses](assets/LICENSE-ARTWORK.md)
