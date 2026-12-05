@@ -45,16 +45,32 @@ test("both language endpoints return embeddable SVG with real-data shares in the
 
 test("standalone endpoint works without a GitHub user or token and supports HEAD", async (t) => {
   const url = await serverFor(t, standalone);
-  const link = url + "/api/vibe-stats?show_fields=code_review_strategy&code_review_strategy=Ship+it";
+  const link = url + "/api/vibe-stats?most_used_ai=claude-code&proficient_language=Mandarin&show_avatar=false";
   const response = await fetch(link);
   assert.equal(response.status, 200);
   const svg = await response.text();
-  assert.match(svg, /Code Review Strategy[\s\S]*Ship it/);
-  assert.doesNotMatch(svg, /Favorite Compiler|data-language=/);
+  assert.match(svg, /Mandarin[\s\S]*Claude/);
+  assert.doesNotMatch(svg, /Favorite Compiler|data-language=|<image/);
   const head = await fetch(link, { method: "HEAD" });
   assert.equal(head.status, 200);
   assert.equal(head.headers.get("content-length"), response.headers.get("content-length"));
   assert.equal(await head.text(), "");
+});
+
+test("vibe-stats uses real language data when a user is supplied and embeds only available artwork", async (t) => {
+  const url = await serverFor(t, createHandler("vibe-stats", {
+    getLanguages: async () => ({ data: sample, stale: false }),
+  }));
+  const path = url + "/api/vibe-stats?username=OpenBigc&most_used_ai=";
+  const publicCard = await fetch(path + "deepseek");
+  assert.equal(publicCard.status, 200);
+  assert.match(publicCard.headers.get("content-security-policy"), /img-src data:/);
+  const svg = await publicCard.text();
+  assert.match(svg, /Most Used Languages[\s\S]*data-language="JavaScript"/);
+  assert.match(svg, /href="data:image\/png;base64,iVBORw0KGgo/);
+  assert.match(svg, /creativecommons.org\/licenses\/by-nc-sa\/4.0/);
+  assert.doesNotMatch(await (await fetch(path + "deepseek&show_avatar=false")).text(), /<image|<metadata/);
+  assert.doesNotMatch(await (await fetch(path + "unlisted")).text(), /<image|<metadata/);
 });
 
 test("malformed inputs and unsupported methods return uncached SVG errors", async (t) => {

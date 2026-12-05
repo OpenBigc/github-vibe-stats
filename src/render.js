@@ -2,7 +2,10 @@ import { escapeXml, measure, wrap } from "./text.js";
 import { cardFrame, FONT_SIZE, PADDING, SMALL_SIZE, TITLE_SIZE, TITLE_STEP } from "./upstream/card-frame.js";
 
 const MAX_WIDTH = 520;
-const FIELD_GAP = 16;
+const AVATAR_SIZE = 132;
+const AVATAR_GAP = 20;
+const VALUE_SIZE = 16;
+const VALUE_STEP = 19;
 const BAR_HEIGHT = 8;
 const CIRCLE_SIZE = 108;
 
@@ -33,13 +36,14 @@ function legendColumns(langs, columns) {
   );
 }
 
-function cardWidth(options, langs) {
+function cardWidth(options, langs, avatar) {
   let width = options.layout === "normal" ? 300 : 310;
   if (!options.hideTitle) width = Math.max(width, 2 * PADDING + measure(options.title, TITLE_SIZE));
   if (options.fields.length) {
-    const labelWidth = Math.max(...options.fields.map(({ label }) => measure(label, FONT_SIZE)));
-    const valueWidth = Math.max(...options.fields.map(({ value }) => measure(value, FONT_SIZE)));
-    width = Math.max(width, 2 * PADDING + FIELD_GAP + labelWidth + valueWidth);
+    const fieldWidth = Math.max(...options.fields.map(({ label, value }) =>
+      Math.max(measure(label, SMALL_SIZE), measure(value, VALUE_SIZE)),
+    ));
+    width = Math.max(width, 2 * PADDING + fieldWidth + (avatar ? AVATAR_SIZE + AVATAR_GAP : 0));
   }
   if (langs.length && options.layout !== "normal") {
     const sideBySide = options.layout === "donut";
@@ -138,31 +142,50 @@ function roundChart(langs, width, y, layout) {
   return { body: chart + key.body, height: sideBySide ? Math.max(CIRCLE_SIZE, keyHeight) : CIRCLE_SIZE + 13 + key.height - 5 };
 }
 
-function fieldRows(fields, width, y) {
-  const labelWidth = Math.max(...fields.map(({ label }) => measure(label, FONT_SIZE)));
-  const valueWidth = width - labelWidth - FIELD_GAP;
-  const start = y;
-  const body = fields.map(({ key, label, value }) => {
-    const firstBaseline = y + 12;
-    const lines = wrap(value, valueWidth, FONT_SIZE);
-    y += 23 + 17 * (lines.length - 1);
+function profileSection(fields, width, y, avatar) {
+  const textWidth = width - (avatar ? AVATAR_SIZE + AVATAR_GAP : 0);
+  const values = fields.map(({ value }) => wrap(value, textWidth, VALUE_SIZE));
+  const heights = values.map((lines) => 48 + VALUE_STEP * (lines.length - 1));
+  const textHeight = heights.reduce((sum, height) => sum + height, 0) - 9;
+  const height = Math.max(textHeight, avatar ? AVATAR_SIZE : 0);
+  let baseline = y + Math.floor((height - textHeight) / 2) + 11;
+
+  const body = fields.map(({ key, label }, i) => {
+    const labelY = baseline;
+    baseline += heights[i];
     return `<g data-field="${key}">
-      ${svgText(label, PADDING, firstBaseline, { css: "label" })}
-      ${lines.map((line, i) => svgText(line, PADDING + width, firstBaseline + 17 * i, { end: true })).join("")}
+      ${svgText(label, PADDING, labelY, { css: "legend" })}
+      ${values[i].map((line, lineNumber) => svgText(line, PADDING, labelY + VALUE_STEP * (lineNumber + 1), { css: "profile-value" })).join("")}
     </g>`;
   }).join("\n");
-  return { body, height: y - start - 5 };
+
+  const image = avatar
+    ? `<image data-avatar="true" x="${PADDING + width - AVATAR_SIZE}" y="${y + Math.floor((height - AVATAR_SIZE) / 2)}" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" href="${avatar.data}"/>`
+    : "";
+  return { body: body + image, height };
 }
 
-export function renderCard(options, data = []) {
+export function renderCard(options, data = [], artwork) {
+  const avatar = options.showAvatar ? artwork : undefined;
   const langs = options.layout ? languageDistribution(data, options.langsCount) : [];
-  const width = cardWidth(options, langs);
+  const width = cardWidth(options, langs, avatar);
   const innerWidth = width - PADDING * 2;
   const titleLines = options.hideTitle ? [] : wrap(options.title, innerWidth, TITLE_SIZE);
   let y = titleLines.length ? 54 + (titleLines.length - 1) * TITLE_STEP : 22;
   let body = "";
 
+  if (options.fields.length) {
+    const profile = profileSection(options.fields, innerWidth, y, avatar);
+    body += profile.body;
+    y += profile.height;
+  }
+
   if (options.layout) {
+    y += 10;
+    body += `<path d="M ${PADDING} ${y} h ${innerWidth}" stroke="currentColor" stroke-opacity=".18"/>`;
+    y += 26;
+    body += svgText("Most Used Languages", PADDING, y, { css: "label" });
+    y += 12;
     let chart;
     if (!langs.length) {
       chart = { height: 16, body: svgText("No public languages", PADDING, y + 12) };
@@ -177,27 +200,15 @@ export function renderCard(options, data = []) {
     y += chart.height;
   }
 
-  if (options.fields.length) {
-    if (options.layout) {
-      y += 10;
-      body += `<path d="M ${PADDING} ${y} h ${innerWidth}" stroke="currentColor" stroke-opacity=".18"/>`;
-      y += 13;
-    }
-    const fields = fieldRows(options.fields, innerWidth, y);
-    body += fields.body;
-    y += fields.height;
-  }
-
   const description = [
+    ...options.fields.map(({ label, value }) => label + ": " + value),
     options.layout && (langs.length
       ? "Public repository languages: " + langs.map(({ name, percent }) => name + " " + percent).join(", ")
       : "No public languages"),
-    options.fields.length && "Playful, self-reported fields: " +
-      options.fields.map(({ label, value }) => label + ": " + value).join(", "),
   ].filter(Boolean).join(". ") || options.title;
 
   return cardFrame({
-    ...options, width, height: y + 18, titleLines, description,
+    ...options, width, height: y + 18, titleLines, description, attribution: avatar?.attribution,
     body: `<g color="${options.colors.text}">${body}</g>`,
   });
 }

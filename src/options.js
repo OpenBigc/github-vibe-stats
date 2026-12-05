@@ -1,5 +1,5 @@
 import { CardError } from "./errors.js";
-import { cards, fields } from "./fields.js";
+import { findCharacter } from "./avatars.js";
 import { themes } from "./upstream/themes.js";
 
 const usernamePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
@@ -33,21 +33,12 @@ function integer(params, key, fallback, min, max) {
   return Math.min(max, Math.max(min, Number(value)));
 }
 
-function flag(params, key) {
+function flag(params, key, fallback = false) {
   const value = single(params, key)?.toLowerCase();
-  if (value === undefined || value === "false" || value === "0") return false;
+  if (value === undefined) return fallback;
+  if (value === "false" || value === "0") return false;
   if (value === "true" || value === "1") return true;
   invalid(key);
-}
-
-function fieldList(params, key, fallback) {
-  const value = single(params, key);
-  if (value === undefined) return fallback;
-  if (value.trim() === "*") return Object.keys(fields);
-  if (value.trim() === "none" || value.trim() === "") return [];
-  const names = value.split(",").map((name) => name.trim());
-  if (names.some((name) => !Object.hasOwn(fields, name))) invalid(key);
-  return [...new Set(names)];
 }
 
 function hex(value) {
@@ -76,29 +67,29 @@ function cardColors(params) {
 }
 
 export function parseOptions(type, params) {
-  const card = cards[type];
   const username = text(params, "username", 39);
-  if (card.layout && !username) throw new CardError(400, "username is required");
+  if (type !== "vibe-stats" && !username) throw new CardError(400, "username is required");
   if (username && !usernamePattern.test(username)) invalid("username");
 
-  const layout = single(params, "layout") ?? card.layout;
-  if (layout !== undefined && !Object.hasOwn(layouts, layout)) invalid("layout");
-  const selected = fieldList(params, "show_fields", card.fields);
-  const hidden = new Set(fieldList(params, "hide_fields", []));
-  const values = Object.entries(fields).map(([key, [label, fallback]]) => [
-    key, { label, value: text(params, key, 160) ?? fallback },
-  ]);
-  const byKey = new Map(values);
+  const layout = single(params, "layout") ?? "compact";
+  if (!Object.hasOwn(layouts, layout)) invalid("layout");
+  const ai = text(params, "most_used_ai", 80) ?? "Claude";
+  const character = findCharacter(ai);
 
   return {
     username,
-    layout: card.layout ? layout : undefined,
+    layout: username ? layout : undefined,
     langsCount: integer(params, "langs_count", layouts[layout], 1, 20),
-    title: text(params, "custom_title", 120) ?? card.title,
+    title: text(params, "custom_title", 120) ?? "GitHub Vibe Stats",
     hideTitle: flag(params, "hide_title"),
     hideBorder: flag(params, "hide_border"),
+    showAvatar: flag(params, "show_avatar", true),
+    character,
     colors: cardColors(params),
-    fields: selected.filter((key) => !hidden.has(key)).map((key) => ({ key, ...byKey.get(key) })),
+    fields: [
+      { key: "proficient_language", label: "Most Proficient Language", value: text(params, "proficient_language", 160) ?? "Natural Language" },
+      { key: "most_used_ai", label: "Most Used AI", value: character?.name ?? ai },
+    ],
     cacheSeconds: integer(params, "cache_seconds", CACHE_TTL.default, CACHE_TTL.min, CACHE_TTL.max),
   };
 }

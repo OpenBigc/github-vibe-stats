@@ -1,4 +1,5 @@
 import { CardError } from "./errors.js";
+import { createAvatarLoader } from "./avatars.js";
 import { createGitHubFetcher } from "./github.js";
 import { createLanguageCache } from "./language-cache.js";
 import { parseOptions } from "./options.js";
@@ -6,14 +7,15 @@ import { renderCard, renderError } from "./render.js";
 import { setCacheHeaders } from "./upstream/cache-headers.js";
 
 const getGitHubLanguages = createLanguageCache(createGitHubFetcher());
+const getAvatar = createAvatarLoader();
 const defaultColors = parseOptions("vibe-stats", new URLSearchParams()).colors;
 const MAX_URL_LENGTH = 8192;
 
-export function createHandler(type, { getLanguages = getGitHubLanguages } = {}) {
+export function createHandler(type, { getLanguages = getGitHubLanguages, loadAvatar = getAvatar } = {}) {
   return async function handle(request, response) {
     response.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
     response.setHeader("X-Content-Type-Options", "nosniff");
-    response.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    response.setHeader("Content-Security-Policy", "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox");
 
     let options;
     let svg;
@@ -26,8 +28,11 @@ export function createHandler(type, { getLanguages = getGitHubLanguages } = {}) 
       if (url.length > MAX_URL_LENGTH) throw new CardError(414, "Request URL too long");
       const query = url.indexOf("?");
       options = parseOptions(type, new URLSearchParams(query === -1 ? "" : url.slice(query + 1)));
-      const { data, stale } = options.layout ? await getLanguages(options.username) : {};
-      svg = renderCard(options, data);
+      const [{ data, stale }, avatar] = await Promise.all([
+        options.layout ? getLanguages(options.username) : {},
+        options.showAvatar ? loadAvatar(options.character) : undefined,
+      ]);
+      svg = renderCard(options, data, avatar);
       if (stale) {
         response.setHeader("X-Vibe-Data", "stale");
         response.setHeader("Cache-Control", "public, max-age=60, s-maxage=60");

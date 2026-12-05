@@ -20,7 +20,7 @@ function backgroundFill(background) {
   };
 }
 
-export function cardFrame({ width, height, title, titleLines, hideBorder, colors, description, body }) {
+export function cardFrame({ width, height, title, titleLines, hideBorder, colors, description, attribution, body }) {
   const { fill, defs } = backgroundFill(colors.background);
   const header = titleLines.map((line, i) =>
     '<text class="header" x="' + PADDING + '" y="' + (35 + TITLE_STEP * i) + '">' + escapeXml(line) + '</text>',
@@ -28,11 +28,12 @@ export function cardFrame({ width, height, title, titleLines, hideBorder, colors
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="card-title card-description">
   <title id="card-title">${escapeXml(title)}</title>
   <desc id="card-description">${escapeXml(description)}</desc>
-  <style>
+${attribution ? "  <metadata>" + escapeXml(attribution) + "</metadata>\n" : ""}  <style>
     text { font: 400 ${FONT_SIZE}px 'Segoe UI', Ubuntu, sans-serif; fill: ${colors.text}; }
     .header { font-size: ${TITLE_SIZE}px; font-weight: 600; fill: ${colors.title}; }
     .label { font-weight: 600; }
     .legend { font-size: ${SMALL_SIZE}px; }
+    .profile-value { font-size: 16px; font-weight: 600; }
   </style>
 ${defs ? "  " + defs + "\n" : ""}  <rect x=".5" y=".5" rx="4.5" width="${width - 1}" height="${height - 1}" fill="${fill}" stroke="${colors.border}" stroke-opacity="${hideBorder ? 0 : 1}"/>
   ${header}

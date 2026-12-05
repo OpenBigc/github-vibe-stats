@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fields } from "../src/fields.js";
+import { characters } from "../src/avatars.js";
 import { parseOptions } from "../src/options.js";
 import { renderCard } from "../src/render.js";
 import { escapeXml, measure, wrap } from "../src/text.js";
@@ -12,27 +12,37 @@ const data = [
 ];
 const options = (type, query = "") => parseOptions(type, new URLSearchParams(query));
 
-test("cards have distinct, small default field sets", () => {
-  assert.deepEqual(options("ai-top-langs", "username=OpenBigc").fields.map(({ key }) => key), ["proficient_language"]);
-  assert.deepEqual(options("vibe-stats").fields.map(({ key }) => key), ["proficient_language", "favorite_compiler", "programming_paradigm"]);
-  assert.deepEqual(options("combined", "username=OpenBigc").fields.map(({ key }) => key), ["proficient_language", "favorite_compiler"]);
+test("all routes share the two fields and compact language layout", () => {
+  for (const route of ["vibe-stats", "ai-top-langs", "combined"]) {
+    const card = options(route, "username=OpenBigc&show_fields=debugging_strategy&favorite_compiler=AI");
+    assert.equal(card.layout, "compact");
+    assert.equal(card.title, "GitHub Vibe Stats");
+    assert.equal(card.showAvatar, true);
+    assert.deepEqual(card.fields.map(({ key, value }) => [key, value]), [
+      ["proficient_language", "Natural Language"], ["most_used_ai", "Claude"],
+    ]);
+  }
 });
 
-test("all fields can be selected and overridden, and hiding wins", () => {
-  const params = new URLSearchParams({ show_fields: "*", hide_fields: "debugging_strategy,favorite_ide" });
-  for (const key of Object.keys(fields)) params.set(key, "Custom " + key);
-  const selected = parseOptions("vibe-stats", params).fields;
-  assert.deepEqual(selected.map(({ key }) => key), Object.keys(fields).filter((key) => !["debugging_strategy", "favorite_ide"].includes(key)));
-  for (const { key, value } of selected) assert.equal(value, params.get(key));
-  assert.deepEqual(options("vibe-stats", "show_fields=none").fields, []);
-  assert.deepEqual(options("vibe-stats", "hide_fields=*").fields, []);
-  assert.deepEqual(options("vibe-stats", "show_fields=code_written_by,code_written_by,bugs_introduced_by").fields.map(({ key }) => key),
-    ["code_written_by", "bugs_introduced_by"]);
+test("aliases normalize to the same character and unknown AI names remain available", () => {
+  for (const character of characters) {
+    for (const alias of character.aliases) {
+      const params = new URLSearchParams({ most_used_ai: alias.replaceAll("-", " ").toUpperCase() });
+      const card = parseOptions("vibe-stats", params);
+      assert.equal(card.character.id, character.id);
+      assert.equal(card.fields[1].value, character.name);
+    }
+  }
+  const custom = options("vibe-stats", "most_used_ai=Local+Model&proficient_language=Mandarin&show_avatar=false");
+  assert.equal(custom.character, undefined);
+  assert.equal(custom.showAvatar, false);
+  assert.deepEqual(custom.fields.map(({ value }) => value), ["Mandarin", "Local Model"]);
 });
 
 test("invalid options produce input errors and numeric limits are clamped", () => {
   for (const query of ["username=a--b", "username=foo&username=bar", "username=", "username=foo&layout=doughnut",
-    "username=foo&hide_title=maybe", "username=foo&show_fields=__proto__", "username=foo&proficient_language=%00",
+    "username=foo&hide_title=maybe", "username=foo&show_avatar=maybe", "username=foo&proficient_language=%00",
+    "username=foo&most_used_ai=claude&most_used_ai=gpt", "username=foo&most_used_ai=" + "a".repeat(81),
     "username=foo&langs_count=2x", "username=foo&custom_title=" + "a".repeat(121)]) {
     assert.throws(() => options("combined", query), { status: 400 });
   }
@@ -82,7 +92,7 @@ test("theme colors, overrides, gradients, and hidden title/border are applied", 
 test("text is escaped in the title, values, description, and language attributes", () => {
   const attack = '</text><script href="x"> & &#0;';
   const params = new URLSearchParams({
-    username: "OpenBigc", custom_title: attack, proficient_language: attack,
+    username: "OpenBigc", custom_title: attack, proficient_language: attack, most_used_ai: attack,
     theme: "__proto__", title_color: 'red; } @import "attacker"',
     bg_color: '0)" onload="evil,123456,654321',
   });
@@ -102,9 +112,18 @@ test("long titles and wide multilingual values wrap on grapheme boundaries", () 
   assert.ok(lines.every((line) => measure(line, 13) <= 160));
   const defaults = renderCard(options("vibe-stats"));
   const expanded = renderCard(parseOptions("vibe-stats", new URLSearchParams({
-    custom_title: "W".repeat(120), show_fields: "stack_overflow_replacement", stack_overflow_replacement: amount,
+    custom_title: "W".repeat(120), proficient_language: amount,
   })));
   assert.match(expanded, /width="520"/);
   assert.ok(Number(expanded.match(/height="(\d+)"/)[1]) > Number(defaults.match(/height="(\d+)"/)[1]));
   assert.ok([...expanded.matchAll(/<text class="header"/g)].length > 1);
+});
+
+test("profile and inlined avatar are placed above the real language chart", () => {
+  const card = options("vibe-stats", "username=OpenBigc&most_used_ai=deepseek");
+  const svg = renderCard(card, data, { data: "data:image/png;base64,aGVsbG8=", attribution: "Rights <here>" });
+  assert.match(svg, /<metadata>Rights &lt;here&gt;<\/metadata>/);
+  assert.match(svg, /data-field="most_used_ai"[\s\S]*<image data-avatar="true"[\s\S]*Most Used Languages[\s\S]*data-language="TypeScript"/);
+  assert.match(svg, /href="data:image\/png;base64,aGVsbG8="/);
+  assert.doesNotMatch(renderCard({ ...card, showAvatar: false }, data), /<image|<metadata/);
 });
