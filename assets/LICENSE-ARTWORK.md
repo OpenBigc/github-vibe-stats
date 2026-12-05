@@ -6,7 +6,7 @@ The repository's MIT license applies to the software. Character designs, image f
 
 | Character | Source | Community design | Artwork use in this repository |
 | --- | --- | --- | --- |
-| ChatGPT / GPT | [V1](https://selinlee.github.io/ai-moe-atlas/generated/super-chibi-v1/openai/turnaround-v1.png) | [ZipZipPipe](https://www.pixiv.net/artworks/148186519) | Local import. Adaptation and redistribution permission unconfirmed. |
+| GPT | [V1](https://selinlee.github.io/ai-moe-atlas/generated/super-chibi-v1/openai/turnaround-v1.png) | [ZipZipPipe](https://www.pixiv.net/artworks/148186519) | Local import. Adaptation and redistribution permission unconfirmed. |
 | Claude | [V1](https://selinlee.github.io/ai-moe-atlas/generated/super-chibi-v1/claude/turnaround-v1.png) | [ZipZipPipe](https://www.pixiv.net/artworks/148186519) | Local import. Adaptation and redistribution permission unconfirmed. |
 | DeepSeek | [V1](https://selinlee.github.io/ai-moe-atlas/generated/super-chibi-v1/deepseek/turnaround-v1.png) | [上善无形](https://www.bilibili.com/opus/1231977657712771073), [ZipZipPipe](https://t.bilibili.com/1231980045693616162) | Bundled under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). |
 | Gemini | [V2](https://selinlee.github.io/ai-moe-atlas/generated/super-chibi-v1/gemini/turnaround-v2.png) | [ZipZipPipe](https://www.pixiv.net/artworks/148186519) | Local import. Adaptation and redistribution permission unconfirmed. |

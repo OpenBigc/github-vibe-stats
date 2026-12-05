@@ -15,7 +15,7 @@ These cards use real public language data for `OpenBigc`. For each of the other 
 
 | AI | Accepted names | Light card | Dark card | Artwork |
 | --- | --- | --- | --- | --- |
-| ChatGPT | `gpt`, `chatgpt`, `openai`, `codex` | [Light](previews/light/openai.svg) | [Dark](previews/dark/openai.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#openai), local import |
+| GPT | `gpt`, `chatgpt`, `openai`, `codex` | [Light](previews/light/openai.svg) | [Dark](previews/dark/openai.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#openai), local import |
 | Claude | `claude`, `claude-code`, `anthropic` | [Light](previews/light/claude.svg) | [Dark](previews/dark/claude.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#claude), local import |
 | DeepSeek | `deepseek`, `deep-seek` | [Light](previews/light/deepseek.svg) | [Dark](previews/dark/deepseek.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#deepseek), bundled for noncommercial use |
 | Gemini | `gemini`, `google-gemini` | [Light](previews/light/gemini.svg) | [Dark](previews/dark/gemini.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#gemini), local import |

@@ -1,7 +1,7 @@
 [
   {
     "id": "openai",
-    "name": "ChatGPT",
+    "name": "GPT",
     "aliases": [
       "gpt",
       "chatgpt",

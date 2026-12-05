@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="404" height="293" viewBox="0 0 404 293" role="img" aria-labelledby="card-title card-description">
   <title id="card-title">GitHub Vibe Stats</title>
-  <desc id="card-description">Most Proficient Language: Natural Language. Most Used AI: ChatGPT. Public repository languages: JavaScript 82.04%, TypeScript 8.67%, Java 3.54%, Dart 3.38%, Python 2.00%, Jupyter Notebook 0.37%</desc>
+  <desc id="card-description">Most Proficient Language: Natural Language. Most Used AI: GPT. Public repository languages: JavaScript 82.04%, TypeScript 8.67%, Java 3.54%, Dart 3.38%, Python 2.00%, Jupyter Notebook 0.37%</desc>
   <style>
     text { font: 400 13px 'Segoe UI', Ubuntu, sans-serif; fill: #9198a1; }
     .header { font-size: 18px; font-weight: 600; fill: #4493f8; }
@@ -16,7 +16,7 @@
     </g>
 <g data-field="most_used_ai">
       <text x="25" y="113" class="legend">Most Used AI</text>
-      <text x="25" y="132" class="profile-value">ChatGPT</text>
+      <text x="25" y="132" class="profile-value">GPT</text>
     </g><path d="M 25 151 h 354" stroke="currentColor" stroke-opacity=".18"/><text x="25" y="177" class="label">Most Used Languages</text><defs><clipPath id="language-bar"><rect x="25" y="189" width="354" height="8" rx="4"/></clipPath></defs>
     <g clip-path="url(#language-bar)"><rect x="25" y="189" width="290.41061251777666" height="8" fill="#f1e05a"/><rect x="315.41061251777666" y="189" width="30.689419978079858" height="8" fill="#3178c6"/><rect x="346.1000324958565" y="189" width="12.5184073303198" height="8" fill="#b07219"/><rect x="358.6184398261763" y="189" width="11.974772616359044" height="8" fill="#00B4AB"/><rect x="370.59321244253533" y="189" width="7.086939228089465" height="8" fill="#3572A5"/><rect x="377.6801516706248" y="189" width="1.319848329375206" height="8" fill="#DA5B0B"/></g>
     <g data-language="JavaScript">

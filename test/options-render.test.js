@@ -37,6 +37,7 @@ test("aliases normalize to the same character and unknown AI names remain availa
   assert.equal(custom.character, undefined);
   assert.equal(custom.showAvatar, false);
   assert.deepEqual(custom.fields.map(({ value }) => value), ["Mandarin", "Local Model"]);
+  assert.equal(options("vibe-stats", "most_used_ai=chatgpt").fields[1].value, "GPT");
 });
 
 test("invalid options produce input errors and numeric limits are clamped", () => {
