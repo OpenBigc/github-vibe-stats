@@ -105,6 +105,8 @@ Open `assets/local/cards/index.html` to see the actual SVG cards in both themes 
 
 ## Licenses and credit
 
+The [GPT card on the OpenBigc profile](https://github.com/OpenBigc/OpenBigc/blob/main/assets/gpt-vibe-stats.svg) uses ZipZipPipe's GPT character design and SelinLee's chibi turnaround. The front view was cropped and the background removed for noncommercial display. [Original design and creator terms](https://www.pixiv.net/artworks/148186519) [AI Moe Atlas turnaround and source](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#openai)
+
 The software is [MIT licensed](LICENSE). The [artwork license and per-character attribution](assets/LICENSE-ARTWORK.md) cover the PNGs and images embedded in cards separately. The turnarounds come from [SelinLee's AI Moe Atlas](https://github.com/selinlee/ai-moe-atlas), with community design credits documented per character.
 
 The theme catalog and cache conventions come from [github-stats-extended](https://github.com/stats-organization/github-stats-extended/tree/efe757c2fd2f4fdc60f026ad9d00655df3d549bf). The SVG frame and language aggregation are adapted from [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats/tree/54a7985aeefda00d5eadb55b80c17c7f976c37d2).
