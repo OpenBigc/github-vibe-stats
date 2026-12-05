@@ -25,6 +25,36 @@ The cards show real GitHub language data. The other public previews show the AI 
 | Qwen | `qwen`, `tongyi`, `tongyi-qianwen` | [Light](previews/light/qwen.svg) | [Dark](previews/dark/qwen.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#qwen), local import |
 | GLM | `glm`, `zhipu`, `zhipu-ai`, `z-ai` | [Light](previews/light/glm.svg) | [Dark](previews/dark/glm.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#glm), local import |
 
+## Set up with an agent
+
+Copy the prompt below and fill in the three values. Use `none` for the deployment URL to generate a static SVG from your current GitHub stats.
+
+```text
+Add GitHub Vibe Stats to my GitHub profile README.
+Project: https://github.com/OpenBigc/github-vibe-stats
+GitHub username: YOUR-GITHUB-USERNAME
+Most used AI: YOUR-MOST-USED-AI
+Deployment URL: YOUR-DEPLOYMENT-URL or none
+
+1. Read the project README. Use my GitHub access to find the public
+   YOUR-GITHUB-USERNAME/YOUR-GITHUB-USERNAME profile repository and its
+   default branch. Create the public profile repository if it is missing.
+2. If I supplied a deployment URL, build a URL for its /api/vibe-stats
+   endpoint with my username and most_used_ai. URL-encode the values.
+   If I supplied none, follow the project's local setup, fetch the same
+   endpoint from the local server, and save the result as
+   assets/github-vibe-stats.svg in the profile repository. Use the live URL
+   or the relative SVG path in the README. Keep credentials in the environment.
+3. Check that the endpoint returns HTTP 200 and an SVG card with my chosen AI
+   and language breakdown or the expected empty state. Publish only artwork
+   permitted by the project's artwork terms, with the required credits.
+4. Update the profile README, creating README.md if needed. Replace an existing
+   Vibe Stats card or add it once alongside any existing stats. Preserve the rest.
+   Commit and push the update, or open a PR if the default branch is protected.
+5. Verify the rendered README and report the profile URL, the commit or PR,
+   and whether the card uses a live endpoint or a static SVG.
+```
+
 ## Embed a card
 
 Replace `YOUR-DEPLOYMENT` with your deployment's Vercel project name and `YOUR-GITHUB-USERNAME` with your GitHub login. Use `/api/vibe-stats` for new embeds. The `/api/ai-top-langs` and `/api/combined` routes also render the card.

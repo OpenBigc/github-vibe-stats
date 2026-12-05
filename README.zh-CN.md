@@ -25,6 +25,34 @@
 | Qwen | `qwen`、`tongyi`、`tongyi-qianwen` | [查看](previews/light/qwen.svg) | [查看](previews/dark/qwen.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#qwen)，本地导入 |
 | GLM | `glm`、`zhipu`、`zhipu-ai`、`z-ai` | [查看](previews/light/glm.svg) | [查看](previews/dark/glm.svg) | [Atlas](https://selinlee.github.io/ai-moe-atlas/zh/chibi/#glm)，本地导入 |
 
+## 让 Agent 配置 GitHub 主页
+
+复制下方指令，填入三个值后发给你的 Agent。部署地址填 `none` 时，Agent 会用当前 GitHub 数据生成静态 SVG。
+
+```text
+请把 GitHub Vibe Stats 卡片加到我的 GitHub 个人主页 README。
+项目地址：https://github.com/OpenBigc/github-vibe-stats
+GitHub 用户名：YOUR-GITHUB-USERNAME
+最常用的 AI：YOUR-MOST-USED-AI
+部署地址：YOUR-DEPLOYMENT-URL 或 none
+
+1. 阅读项目 README。使用我的 GitHub 权限找到公开的个人主页仓库
+   YOUR-GITHUB-USERNAME/YOUR-GITHUB-USERNAME，确认默认分支。
+   如果该仓库不存在，请创建同名的公开仓库。
+2. 如果我提供了部署地址，使用该地址的 /api/vibe-stats 接口，
+   传入我的 username 和 most_used_ai，并对参数值做 URL 编码。
+   如果我填写 none，按项目说明启动本地服务，请求同一个接口，
+   把生成的 SVG 保存到主页仓库的 assets/github-vibe-stats.svg。
+   在 README 中引用线上地址或本地 SVG 的相对路径。凭据仅放在环境变量中。
+3. 确认接口返回 HTTP 200 和 SVG 卡片，检查所选 AI 和语言分布
+   或预期的空状态。按项目的素材使用条件发布图片，并保留所需署名。
+4. 更新个人主页 README，缺少 README.md 时创建。已有 Vibe Stats 卡片
+   则替换，否则在已有统计附近添加一次。保留 README 的其他内容。提交并推送，
+   如果默认分支受保护，则创建 PR。
+5. 验证渲染后的 README，告诉我主页地址、提交或 PR 链接，
+   以及卡片使用的是线上接口还是静态 SVG。
+```
+
 ## 嵌入卡片
 
 将 `YOUR-DEPLOYMENT` 替换为你的 Vercel 项目名，将 `YOUR-GITHUB-USERNAME` 替换为你的 GitHub 用户名。新卡片使用 `/api/vibe-stats`，原有的 `/api/ai-top-langs` 和 `/api/combined` 也能生成同一张卡片。
