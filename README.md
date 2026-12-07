@@ -7,6 +7,16 @@ SVG cards for your GitHub profile. Show your most proficient language, your self
 [![Tests](https://github.com/OpenBigc/github-vibe-stats/actions/workflows/test.yml/badge.svg)](https://github.com/OpenBigc/github-vibe-stats/actions/workflows/test.yml)
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FOpenBigc%2Fgithub-vibe-stats&project-name=github-vibe-stats&env=GITHUB_TOKEN&envDescription=GitHub%20token%20with%20read%20access%20to%20public%20repositories&envLink=https%3A%2F%2Fgithub.com%2FOpenBigc%2Fgithub-vibe-stats%23deploy-to-vercel)
 
+## Quick start
+
+Paste this into your GitHub profile README and replace `YOUR-GITHUB-USERNAME` with your GitHub username. The hosted API updates the language data. You can use it without deploying a server or creating a token.
+
+```markdown
+![GitHub Vibe Stats](https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=deepseek)
+```
+
+Change `most_used_ai` to your preferred AI. Use `/api/profile` in place of `/api/vibe-stats` for a wide card that also shows GitHub activity and rank.
+
 ## Preview
 
 ![DeepSeek on the light theme](previews/light/deepseek.svg)
@@ -27,39 +37,35 @@ The cards show real GitHub language data. The other public previews show the AI 
 
 ## Set up with an agent
 
-Copy the prompt below and fill in the three values. Use `none` for the deployment URL to generate a static SVG from your current GitHub stats.
+Copy the prompt below and fill in your username and most used AI.
 
 ```text
 Add GitHub Vibe Stats to my GitHub profile README.
 Project: https://github.com/OpenBigc/github-vibe-stats
 GitHub username: YOUR-GITHUB-USERNAME
 Most used AI: YOUR-MOST-USED-AI
-Deployment URL: YOUR-DEPLOYMENT-URL or none
+Hosted API: https://github-vibe-stats.vercel.app/api/vibe-stats
 
 1. Read the project README. Use my GitHub access to find the public
    YOUR-GITHUB-USERNAME/YOUR-GITHUB-USERNAME profile repository and its
    default branch. Create the public profile repository if it is missing.
-2. If I supplied a deployment URL, build a URL for its /api/vibe-stats
-   endpoint with my username and most_used_ai. URL-encode the values.
-   If I supplied none, follow the project's local setup, fetch the same
-   endpoint from the local server, and save the result as
-   assets/github-vibe-stats.svg in the profile repository. Use the live URL
-   or the relative SVG path in the README. Keep credentials in the environment.
+2. Use the hosted API with my username and most_used_ai as query parameters.
+   URL-encode the values and embed the live SVG URL directly in the README.
 3. Check that the endpoint returns HTTP 200 and an SVG card with my chosen AI
    and language breakdown or the expected empty state.
 4. Update the profile README, creating README.md if needed. Replace an existing
    Vibe Stats card or add it once alongside any existing stats. Preserve the rest.
    Commit and push the update, or open a PR if the default branch is protected.
 5. Verify the rendered README and report the profile URL, the commit or PR,
-   and whether the card uses a live endpoint or a static SVG.
+   and the live card URL.
 ```
 
 ## Embed a card
 
-Replace `YOUR-DEPLOYMENT` with your deployment's Vercel project name and `YOUR-GITHUB-USERNAME` with your GitHub login. Use `/api/vibe-stats` for new embeds. The `/api/ai-top-langs` and `/api/combined` routes also render the card.
+Use `/api/vibe-stats` for new embeds. The `/api/ai-top-langs` and `/api/combined` routes also render the card.
 
 ```markdown
-![GitHub Vibe Stats](https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=claude&theme=default)
+![GitHub Vibe Stats](https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=claude&theme=default)
 ```
 
 Show the bundled DeepSeek avatar in the reader's preferred color scheme.
@@ -67,21 +73,21 @@ Show the bundled DeepSeek avatar in the reader's preferred color scheme.
 ```html
 <picture>
   <source media="(prefers-color-scheme: dark)"
-          srcset="https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=dark_github">
+          srcset="https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=dark_github">
   <img alt="GitHub Vibe Stats"
-       src="https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=default">
+       src="https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=default">
 </picture>
 ```
 
 ```markdown
-![GitHub Vibe Stats](https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=Claude%20Code&show_avatar=false&langs_count=5&hide_border=true)
+![GitHub Vibe Stats](https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=Claude%20Code&show_avatar=false&langs_count=5&hide_border=true)
 ```
 
 ## API options
 
 | Parameter | Default and accepted values |
 | --- | --- |
-| `username` | GitHub login. On `/api/vibe-stats`, omit this to show the profile fields alone. The two older routes require a username. |
+| `username` | GitHub login. On `/api/vibe-stats`, omit this to show the profile fields alone. All other routes require a username. |
 | `most_used_ai` | `Claude`. Accepts the aliases above or a custom display name of up to 80 Unicode code points. Aliases are case-insensitive and accept spaces, hyphens, or underscores between words. |
 | `proficient_language` | `Natural Language`. Up to 160 Unicode code points. |
 | `show_avatar` | `true`. Set `false` for a text-only card. With `true`, the avatar appears when the matching artwork is available on the server. |
@@ -100,7 +106,7 @@ All routes support `GET` and `HEAD`. Errors return SVG with their HTTP status an
 
 ## Deploy to Vercel
 
-Use the deploy button and set `GITHUB_TOKEN` to a GitHub token with read access to public repositories. The deployment includes the DeepSeek avatar. The other six avatars are available through local import.
+For optional self-hosting, use the deploy button and set `GITHUB_TOKEN` to a GitHub token with read access to public repositories. The deployment includes the DeepSeek avatar. The other six avatars are available through local import.
 
 ```sh
 npm run smoke -- https://YOUR-DEPLOYMENT.vercel.app YOUR-GITHUB-USERNAME

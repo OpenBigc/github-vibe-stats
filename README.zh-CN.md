@@ -7,6 +7,16 @@
 [![测试](https://github.com/OpenBigc/github-vibe-stats/actions/workflows/test.yml/badge.svg)](https://github.com/OpenBigc/github-vibe-stats/actions/workflows/test.yml)
 [![部署到 Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FOpenBigc%2Fgithub-vibe-stats&project-name=github-vibe-stats&env=GITHUB_TOKEN&envDescription=GitHub%20token%20with%20read%20access%20to%20public%20repositories&envLink=https%3A%2F%2Fgithub.com%2FOpenBigc%2Fgithub-vibe-stats%23deploy-to-vercel)
 
+## 快速使用
+
+把下面一行粘贴到个人主页 README，将 `YOUR-GITHUB-USERNAME` 换成你的 GitHub 用户名。托管接口会更新语言数据，无需自己部署或创建 Token。
+
+```markdown
+![GitHub Vibe Stats](https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=deepseek)
+```
+
+可用 `most_used_ai` 指定常用 AI。想显示 GitHub 活动和排名时，把 `/api/vibe-stats` 换成 `/api/profile` 即可使用宽版卡片。
+
 ## 预览
 
 ![DeepSeek 浅色卡片](previews/light/deepseek.svg)
@@ -27,38 +37,35 @@
 
 ## 让 Agent 配置 GitHub 主页
 
-复制下方指令，填入三个值后发给你的 Agent。部署地址填 `none` 时，Agent 会用当前 GitHub 数据生成静态 SVG。
+复制下方指令，填入 GitHub 用户名和最常用的 AI，再发给你的 Agent。
 
 ```text
 请把 GitHub Vibe Stats 卡片加到我的 GitHub 个人主页 README。
 项目地址：https://github.com/OpenBigc/github-vibe-stats
 GitHub 用户名：YOUR-GITHUB-USERNAME
 最常用的 AI：YOUR-MOST-USED-AI
-部署地址：YOUR-DEPLOYMENT-URL 或 none
+托管接口：https://github-vibe-stats.vercel.app/api/vibe-stats
 
 1. 阅读项目 README。使用我的 GitHub 权限找到公开的个人主页仓库
    YOUR-GITHUB-USERNAME/YOUR-GITHUB-USERNAME，确认默认分支。
    如果该仓库不存在，请创建同名的公开仓库。
-2. 如果我提供了部署地址，使用该地址的 /api/vibe-stats 接口，
-   传入我的 username 和 most_used_ai，并对参数值做 URL 编码。
-   如果我填写 none，按项目说明启动本地服务，请求同一个接口，
-   把生成的 SVG 保存到主页仓库的 assets/github-vibe-stats.svg。
-   在 README 中引用线上地址或本地 SVG 的相对路径。凭据仅放在环境变量中。
+2. 使用托管接口，传入我的 username 和 most_used_ai，并对参数值做 URL 编码。
+   在 README 中直接嵌入线上 SVG 地址。
 3. 确认接口返回 HTTP 200 和 SVG 卡片，检查所选 AI 和语言分布
    或预期的空状态。
 4. 更新个人主页 README，缺少 README.md 时创建。已有 Vibe Stats 卡片
    则替换，否则在已有统计附近添加一次。保留 README 的其他内容。提交并推送，
    如果默认分支受保护，则创建 PR。
 5. 验证渲染后的 README，告诉我主页地址、提交或 PR 链接，
-   以及卡片使用的是线上接口还是静态 SVG。
+   以及线上卡片地址。
 ```
 
 ## 嵌入卡片
 
-将 `YOUR-DEPLOYMENT` 替换为你的 Vercel 项目名，将 `YOUR-GITHUB-USERNAME` 替换为你的 GitHub 用户名。新卡片使用 `/api/vibe-stats`，原有的 `/api/ai-top-langs` 和 `/api/combined` 也能生成同一张卡片。
+新卡片使用 `/api/vibe-stats`，原有的 `/api/ai-top-langs` 和 `/api/combined` 也能生成同一张卡片。
 
 ```markdown
-![GitHub Vibe Stats](https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=claude&theme=default)
+![GitHub Vibe Stats](https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=claude&theme=default)
 ```
 
 用 `<picture>` 跟随访问者的深浅色偏好。
@@ -66,21 +73,21 @@ GitHub 用户名：YOUR-GITHUB-USERNAME
 ```html
 <picture>
   <source media="(prefers-color-scheme: dark)"
-          srcset="https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=dark_github">
+          srcset="https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=dark_github">
   <img alt="GitHub Vibe Stats"
-       src="https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=default">
+       src="https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&amp;most_used_ai=deepseek&amp;theme=default">
 </picture>
 ```
 
 ```markdown
-![GitHub Vibe Stats](https://YOUR-DEPLOYMENT.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=Claude%20Code&show_avatar=false&langs_count=5&hide_border=true)
+![GitHub Vibe Stats](https://github-vibe-stats.vercel.app/api/vibe-stats?username=YOUR-GITHUB-USERNAME&most_used_ai=Claude%20Code&show_avatar=false&langs_count=5&hide_border=true)
 ```
 
 ## API 参数
 
 | 参数 | 默认值和可选值 |
 | --- | --- |
-| `username` | GitHub 用户名。`/api/vibe-stats` 可省略此参数，此时只显示个人字段。两个旧接口都要求提供用户名。 |
+| `username` | GitHub 用户名。`/api/vibe-stats` 可省略此参数，此时只显示个人字段。其他接口都要求提供用户名。 |
 | `most_used_ai` | `Claude`。支持上表的别名，也可填写最多 80 个 Unicode 码点的自定义名称。别名不区分大小写，词间可用空格、连字符或下划线。 |
 | `proficient_language` | `Natural Language`。最多 160 个 Unicode 码点。 |
 | `show_avatar` | `true`。服务器有对应素材时显示角色图。设为 `false` 可隐藏角色图。 |
@@ -97,7 +104,7 @@ GitHub 用户名：YOUR-GITHUB-USERNAME
 
 所有接口支持 `GET` 和 `HEAD`。错误响应包含对应的 HTTP 状态码、SVG 和 `Cache-Control: no-store`。GitHub 限流时会尝试使用缓存数据，否则返回 `429` 和 `Retry-After`。
 
-## 部署到 Vercel
+## 可选：自行部署到 Vercel
 
 点击文档顶部的部署按钮，并将 `GITHUB_TOKEN` 设置为可读取公开仓库的 GitHub 令牌。部署自带 DeepSeek 头像，其余六个头像可在本地导入。
 

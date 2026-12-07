@@ -63,6 +63,37 @@ test("GitHub errors map to stable statuses and retry times", async () => {
   await assert.rejects(createGitHubFetcher({ token: "" })("any"), { status: 503 });
 });
 
+test("profile aggregates public activity without counting private contribution groups", async () => {
+  const group = (nameWithOwner, visibility, totalCount) => ({
+    repository: { nameWithOwner, visibility }, contributions: { totalCount },
+  });
+  const own = group("OpenBigc/own", "PUBLIC", 7);
+  const shared = group("someone/project", "PUBLIC", 5);
+  const hidden = group("someone/private", "PRIVATE", 12);
+  const get = createGitHubFetcher({
+    token: "test-token", includeActivity: true,
+    fetchImpl: async (_url, request) => {
+      const { query, variables } = JSON.parse(request.body);
+      if (query.includes("PublicRepositoryLanguages")) {
+        assert.match(query, /stargazerCount/);
+        return Response.json(repos([{ stargazerCount: 43, languages: languages([["Rust", 50, "#dea584"]]) }]));
+      }
+      assert.equal(variables.prs, "author:OpenBigc is:public is:pr");
+      assert.equal(variables.issues, "author:OpenBigc is:public is:issue");
+      return Response.json({ data: {
+        user: { login: "OPENBIGC", followers: { totalCount: 3 }, contributionsCollection: {
+          commits: [own, shared, hidden], pullRequests: [shared, hidden], issues: [], reviews: [],
+        } },
+        prs: { issueCount: 2 }, issues: { issueCount: 1 },
+      } });
+    },
+  });
+  assert.deepEqual(await get("OpenBigc"), {
+    languages: [{ name: "Rust", color: "#dea584", size: 50 }],
+    activity: { stars: 43, commits: 12, prs: 2, issues: 1, contributedTo: 1, reviews: 0, followers: 3 },
+  });
+});
+
 test("the cache coalesces case-insensitive requests and refreshes after expiry", async () => {
   let time = 0;
   const calls = [];

@@ -94,6 +94,29 @@ test("malformed inputs and unsupported methods return uncached SVG errors", asyn
   assert.equal(calls, 0);
 });
 
+test("profile combines GitHub activity and languages with a right-side portrait", async (t) => {
+  const url = await serverFor(t, createHandler("profile", {
+    getProfile: async (username) => {
+      assert.equal(username, "OpenBigc");
+      return { data: { languages: sample, activity: {
+        stars: 933, commits: 212, prs: 8, issues: 4, contributedTo: 5, reviews: 0, followers: 5,
+      } } };
+    },
+    loadProfileAvatar: async () => ({ data: "data:image/png;base64,aGVsbG8=" }),
+  }));
+  const response = await fetch(url + "/api/profile?username=OpenBigc&most_used_ai=gpt");
+  assert.equal(response.status, 200);
+  const svg = await response.text();
+  assert.match(svg, /<svg[^>]+width="832"/);
+  assert.match(svg, /data-stat="commits"[^\n]+>212<\/text>/);
+  assert.match(svg, /data-rank="B"/);
+  assert.match(svg, /Most Used Languages[\s\S]*data-language="JavaScript"[\s\S]*60\.00%/);
+  const [, width] = svg.match(/<clipPath id="language-bar"><rect x="25" y="\d+" width="(\d+)"/);
+  const [, avatarX] = svg.match(/<image data-avatar="true" x="(\d+)"/);
+  assert.ok(25 + Number(width) <= Number(avatarX));
+  assert.equal((await fetch(url + "/api/profile")).status, 400);
+});
+
 test("stale data has a short cache lifetime and rate limits signal a retry", async (t) => {
   const url = await serverFor(t, createHandler("combined", {
     getLanguages: async (username) => {

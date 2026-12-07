@@ -1,11 +1,13 @@
 import { createServer } from "node:http";
 import aiTopLangs from "./api/ai-top-langs.js";
 import combined from "./api/combined.js";
+import profile from "./api/profile.js";
 import vibeStats from "./api/vibe-stats.js";
 
 const routes = new Map([
   ["/api/ai-top-langs", aiTopLangs],
   ["/api/combined", combined],
+  ["/api/profile", profile],
   ["/api/vibe-stats", vibeStats],
 ]);
 

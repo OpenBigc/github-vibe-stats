@@ -1,5 +1,6 @@
 import { escapeXml, measure, wrap } from "./text.js";
 import { cardFrame, FONT_SIZE, PADDING, SMALL_SIZE, TITLE_SIZE, TITLE_STEP } from "./upstream/card-frame.js";
+import { calculateRank } from "./upstream/rank.js";
 
 const MAX_WIDTH = 520;
 const AVATAR_SIZE = 132;
@@ -9,6 +10,15 @@ const VALUE_SIZE = 16;
 const VALUE_STEP = 19;
 const BAR_HEIGHT = 8;
 const CIRCLE_SIZE = 108;
+const PROFILE_WIDTH = 832;
+const PROFILE_AVATAR_SIZE = 267;
+const ACTIVITY_FIELDS = [
+  ["stars", "Stars earned"],
+  ["commits", "Commits (last year)"],
+  ["prs", "Pull requests"],
+  ["issues", "Issues"],
+  ["contributedTo", "Contributed to (last year)"],
+];
 
 function svgText(text, x, y, { css = "", end = false, available, fontSize = FONT_SIZE } = {}) {
   const fit = available && measure(text, fontSize) > available
@@ -30,11 +40,14 @@ function legendItemWidth(lang) {
   return 26 + measure(lang.name, SMALL_SIZE) + measure(lang.percent, SMALL_SIZE);
 }
 
-function legendColumns(langs, columns) {
+function legendColumns(langs, columns, rowMajor = false) {
   const rows = Math.ceil(langs.length / columns);
-  return Array.from({ length: columns }, (_, i) =>
-    Math.max(0, ...langs.slice(i * rows, (i + 1) * rows).map(legendItemWidth)),
-  );
+  const widths = Array(columns).fill(0);
+  langs.forEach((lang, i) => {
+    const column = rowMajor ? i % columns : Math.floor(i / rows);
+    widths[column] = Math.max(widths[column], legendItemWidth(lang));
+  });
+  return widths;
 }
 
 function cardWidth(options, langs, avatarColumn) {
@@ -55,23 +68,25 @@ function cardWidth(options, langs, avatarColumn) {
   return Math.min(MAX_WIDTH, Math.ceil(width)) + avatarColumn;
 }
 
-function legend(langs, x, y, width, columns) {
+function legend(langs, x, y, width, columns, step = 23, rowMajor = false) {
   const rows = Math.ceil(langs.length / columns);
-  const step = 23;
-  const gap = columns > 1 ? 12 : 0;
-  const usableWidth = width - gap;
-  const preferred = legendColumns(langs, columns);
+  const gap = 12;
+  const usableWidth = width - (columns - 1) * gap;
+  const preferred = legendColumns(langs, columns, rowMajor);
   const preferredTotal = preferred.reduce((sum, size) => sum + size, 0);
   const columnWidths = preferred.map((size) => preferredTotal > usableWidth
     ? size * usableWidth / preferredTotal
     : size + (usableWidth - preferredTotal) / columns,
   );
 
+  const columnStarts = [x];
+  for (let i = 1; i < columns; i++) columnStarts.push(columnStarts[i - 1] + columnWidths[i - 1] + gap);
   const body = langs.map((lang, i) => {
-    const column = Math.floor(i / rows);
+    const column = rowMajor ? i % columns : Math.floor(i / rows);
+    const row = rowMajor ? Math.floor(i / columns) : i % rows;
     const columnWidth = columnWidths[column];
-    const dx = column === 0 ? x : x + columnWidths[0] + gap;
-    const dy = y + (i % rows) * step + 12;
+    const dx = columnStarts[column];
+    const dy = y + row * step + 12;
     const percentageWidth = measure(lang.percent, SMALL_SIZE);
     return `<g data-language="${escapeXml(lang.name)}">
       <circle cx="${dx + 5}" cy="${dy - 4}" r="5" fill="${lang.color}"/>
@@ -95,7 +110,7 @@ function normalChart(langs, width, y) {
   return { body, height: 38 * langs.length - 8 };
 }
 
-function compactChart(langs, width, y) {
+function compactChart(langs, width, y, wide) {
   let x = PADDING;
   const bars = langs.map(({ color, share }) => {
     const length = width * share;
@@ -103,12 +118,13 @@ function compactChart(langs, width, y) {
     x += length;
     return bar;
   }).join("");
-  const key = legend(langs, PADDING, y + 22, width, 2);
+  const legendOffset = wide ? 18 : 22;
+  const key = legend(langs, PADDING, y + legendOffset, width, wide ? 3 : 2, wide ? 20 : 23, wide);
   return {
     body: `<defs><clipPath id="language-bar"><rect x="${PADDING}" y="${y}" width="${width}" height="${BAR_HEIGHT}" rx="4"/></clipPath></defs>
     <g clip-path="url(#language-bar)">${bars}</g>
     ${key.body}`,
-    height: 22 + key.height - 5,
+    height: legendOffset + key.height - 5,
   };
 }
 
@@ -143,7 +159,7 @@ function roundChart(langs, width, y, layout) {
   return { body: chart + key.body, height: sideBySide ? Math.max(CIRCLE_SIZE, keyHeight) : CIRCLE_SIZE + 13 + key.height - 5 };
 }
 
-function profileSection(fields, width, y, minimumHeight) {
+function profileSection(fields, width, y, minimumHeight, x = PADDING) {
   const values = fields.map(({ value }) => wrap(value, width, VALUE_SIZE));
   const heights = values.map((lines) => 48 + VALUE_STEP * (lines.length - 1));
   const textHeight = heights.reduce((sum, height) => sum + height, 0) - 9;
@@ -154,28 +170,52 @@ function profileSection(fields, width, y, minimumHeight) {
     const labelY = baseline;
     baseline += heights[i];
     return `<g data-field="${key}">
-      ${svgText(label, PADDING, labelY, { css: "legend" })}
-      ${values[i].map((line, lineNumber) => svgText(line, PADDING, labelY + VALUE_STEP * (lineNumber + 1), { css: "profile-value" })).join("")}
+      ${svgText(label, x, labelY, { css: "legend" })}
+      ${values[i].map((line, lineNumber) => svgText(line, x, labelY + VALUE_STEP * (lineNumber + 1), { css: "profile-value" })).join("")}
     </g>`;
   }).join("\n");
 
   return { body, height };
 }
 
-export function renderCard(options, data = [], artwork) {
+function activitySection(activity, rank, y, titleColor) {
+  const rankX = 290;
+  const rankY = y + 58;
+  const rows = ACTIVITY_FIELDS.map(([key, label], i) => {
+    const baseline = y + 37 + i * 20;
+    return `<g data-stat="${key}">${svgText(label, PADDING, baseline, { css: "legend" })}${svgText(String(activity[key]), 230, baseline, { css: "label", end: true })}</g>`;
+  }).join("\n");
+  return `${rows}
+    <g data-rank="${rank.level}">
+      <circle cx="${rankX}" cy="${rankY}" r="31" fill="none" stroke="${titleColor}" stroke-opacity=".18" stroke-width="4"/>
+      <circle cx="${rankX}" cy="${rankY}" r="31" fill="none" stroke="${titleColor}" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${rank.progress} 100" transform="rotate(-90 ${rankX} ${rankY})"/>
+      <text x="${rankX}" y="${rankY + 9}" class="rank" text-anchor="middle">${rank.level}</text>
+      <text x="${rankX}" y="${rankY + 51}" class="legend" text-anchor="middle">Rank</text>
+    </g>
+    <path d="M350 ${y + 4} v122" stroke="currentColor" stroke-opacity=".18"/>`;
+}
+
+export function renderCard(options, data = [], artwork, activity) {
   const avatar = options.showAvatar ? artwork : undefined;
   const langs = options.layout ? languageDistribution(data, options.langsCount) : [];
-  const avatarSize = avatar ? (options.layout ? AVATAR_WITH_LANGUAGES_SIZE : AVATAR_SIZE) : 0;
-  const avatarColumn = avatar ? avatarSize + AVATAR_GAP : 0;
-  const width = cardWidth(options, langs, avatarColumn);
+  let avatarSize = 0;
+  if (avatar) avatarSize = activity ? PROFILE_AVATAR_SIZE : options.layout ? AVATAR_WITH_LANGUAGES_SIZE : AVATAR_SIZE;
+  const avatarColumn = avatar ? avatarSize + (activity ? 0 : AVATAR_GAP) : 0;
+  const width = activity ? PROFILE_WIDTH : cardWidth(options, langs, avatarColumn);
   const innerWidth = width - PADDING * 2;
-  const contentWidth = innerWidth - avatarColumn;
+  const contentWidth = innerWidth - avatarColumn + (avatar && activity ? PADDING : 0);
   const titleLines = options.hideTitle ? [] : wrap(options.title, innerWidth, TITLE_SIZE);
   const bodyTop = titleLines.length ? 54 + (titleLines.length - 1) * TITLE_STEP : 22;
   let y = bodyTop;
   let body = "";
+  const rank = activity ? calculateRank(activity) : undefined;
 
-  if (options.fields.length) {
+  if (activity) {
+    const fieldsX = 377;
+    const fields = profileSection(options.fields, PADDING + contentWidth - fieldsX, y + 26, 0, fieldsX);
+    body = activitySection(activity, rank, y, options.colors.title) + fields.body;
+    y += Math.max(134, 26 + fields.height);
+  } else if (options.fields.length) {
     const profile = profileSection(options.fields, contentWidth, y, options.layout ? 0 : avatarSize);
     body += profile.body;
     y += profile.height;
@@ -193,7 +233,7 @@ export function renderCard(options, data = [], artwork) {
     } else if (options.layout === "normal") {
       chart = normalChart(langs, contentWidth, y);
     } else if (options.layout === "compact") {
-      chart = compactChart(langs, contentWidth, y);
+      chart = compactChart(langs, contentWidth, y, Boolean(activity));
     } else {
       chart = roundChart(langs, contentWidth, y, options.layout);
     }
@@ -202,12 +242,16 @@ export function renderCard(options, data = [], artwork) {
   }
 
   if (avatar) {
-    y = Math.max(y, bodyTop + avatarSize);
-    const imageY = bodyTop + Math.floor((y - bodyTop - avatarSize) / 2);
-    body += `<image data-avatar="true" x="${width - PADDING - avatarSize}" y="${imageY}" width="${avatarSize}" height="${avatarSize}" href="${avatar.data}"/>`;
+    const top = activity ? bodyTop - 16 : bodyTop;
+    const innerBottom = activity ? 15 : 0;
+    y = Math.max(y, top + avatarSize - innerBottom);
+    const imageY = top + Math.floor((y + innerBottom - top - avatarSize) / 2);
+    const imageX = width - (activity ? 0 : PADDING) - avatarSize;
+    body += `<image data-avatar="true" x="${imageX}" y="${imageY}" width="${avatarSize}" height="${avatarSize}" href="${avatar.data}"/>`;
   }
 
   const description = [
+    ...(activity ? [...ACTIVITY_FIELDS.map(([key, label]) => label + ": " + activity[key]), "Rank: " + rank.level] : []),
     ...options.fields.map(({ label, value }) => label + ": " + value),
     options.layout && (langs.length
       ? "Public repository languages: " + langs.map(({ name, percent }) => name + " " + percent).join(", ")

@@ -1,5 +1,5 @@
 import { CardError } from "./errors.js";
-import { createAvatarLoader } from "./avatars.js";
+import { createAvatarLoader, createProfileAvatarLoader } from "./avatars.js";
 import { createGitHubFetcher } from "./github.js";
 import { createLanguageCache } from "./language-cache.js";
 import { parseOptions } from "./options.js";
@@ -7,11 +7,19 @@ import { renderCard, renderError } from "./render.js";
 import { setCacheHeaders } from "./upstream/cache-headers.js";
 
 const getGitHubLanguages = createLanguageCache(createGitHubFetcher());
+const getGitHubProfile = createLanguageCache(createGitHubFetcher({ includeActivity: true }));
 const getAvatar = createAvatarLoader();
+const getProfileAvatar = createProfileAvatarLoader();
 const defaultColors = parseOptions("vibe-stats", new URLSearchParams()).colors;
 const MAX_URL_LENGTH = 8192;
 
-export function createHandler(type, { getLanguages = getGitHubLanguages, loadAvatar = getAvatar } = {}) {
+export function createHandler(type, {
+  getLanguages = getGitHubLanguages,
+  getProfile = getGitHubProfile,
+  loadAvatar = getAvatar,
+  loadProfileAvatar = getProfileAvatar,
+} = {}) {
+  const profile = type === "profile";
   return async function handle(request, response) {
     response.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
     response.setHeader("X-Content-Type-Options", "nosniff");
@@ -28,11 +36,16 @@ export function createHandler(type, { getLanguages = getGitHubLanguages, loadAva
       if (url.length > MAX_URL_LENGTH) throw new CardError(414, "Request URL too long");
       const query = url.indexOf("?");
       options = parseOptions(type, new URLSearchParams(query === -1 ? "" : url.slice(query + 1)));
+      const accountData = profile ? getProfile(options.username) : options.layout ? getLanguages(options.username) : {};
+      const avatarData = async () => {
+        if (!options.showAvatar) return;
+        const portrait = profile ? await loadProfileAvatar(options.username, options.character) : undefined;
+        return portrait ?? loadAvatar(options.character);
+      };
       const [{ data, stale }, avatar] = await Promise.all([
-        options.layout ? getLanguages(options.username) : {},
-        options.showAvatar ? loadAvatar(options.character) : undefined,
+        accountData, avatarData(),
       ]);
-      svg = renderCard(options, data, avatar);
+      svg = profile ? renderCard(options, data.languages, avatar, data.activity) : renderCard(options, data, avatar);
       if (stale) {
         response.setHeader("X-Vibe-Data", "stale");
         response.setHeader("Cache-Control", "public, max-age=60, s-maxage=60");

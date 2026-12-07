@@ -34,6 +34,7 @@ ${attribution ? "  <metadata>" + escapeXml(attribution) + "</metadata>\n" : ""} 
     .label { font-weight: 600; }
     .legend { font-size: ${SMALL_SIZE}px; }
     .profile-value { font-size: 16px; font-weight: 600; }
+    .rank { font-size: 26px; font-weight: 700; }
   </style>
 ${defs ? "  " + defs + "\n" : ""}  <rect x=".5" y=".5" rx="4.5" width="${width - 1}" height="${height - 1}" fill="${fill}" stroke="${colors.border}" stroke-opacity="${hideBorder ? 0 : 1}"/>
   ${header}
