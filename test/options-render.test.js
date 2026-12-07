@@ -120,11 +120,16 @@ test("long titles and wide multilingual values wrap on grapheme boundaries", () 
   assert.ok([...expanded.matchAll(/<text class="header"/g)].length > 1);
 });
 
-test("profile and inlined avatar are placed above the real language chart", () => {
+test("the avatar spans the right column and the language chart ends before it", () => {
   const card = options("vibe-stats", "username=OpenBigc&most_used_ai=deepseek");
   const svg = renderCard(card, data, { data: "data:image/png;base64,aGVsbG8=", attribution: "Rights <here>" });
   assert.match(svg, /<metadata>Rights &lt;here&gt;<\/metadata>/);
-  assert.match(svg, /data-field="most_used_ai"[\s\S]*<image data-avatar="true"[\s\S]*Most Used Languages[\s\S]*data-language="TypeScript"/);
+  assert.match(svg, /data-field="most_used_ai"[\s\S]*Most Used Languages[\s\S]*data-language="TypeScript"/);
+  const [, avatarX, avatarY, avatarSize] = svg.match(/<image data-avatar="true" x="(\d+)" y="(\d+)" width="(\d+)"/).map(Number);
+  const [, barX, barY, barWidth] = svg.match(/<clipPath id="language-bar"><rect x="(\d+)" y="(\d+)" width="(\d+)"/).map(Number);
+  assert.ok(barX + barWidth < avatarX);
+  assert.ok(avatarY < barY && barY + 8 < avatarY + avatarSize);
+  assert.ok(avatarSize > 132);
   assert.match(svg, /href="data:image\/png;base64,aGVsbG8="/);
-  assert.doesNotMatch(renderCard({ ...card, showAvatar: false }, data), /<image|<metadata/);
+  assert.doesNotMatch(renderCard({ ...card, showAvatar: false }, data, { data: "data:image/png;base64,aGVsbG8=", attribution: "Rights" }), /<image|<metadata/);
 });

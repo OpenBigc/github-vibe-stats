@@ -9,9 +9,9 @@
 
 ## 预览
 
-| 浅色 | 深色 |
-| --- | --- |
-| ![DeepSeek 浅色卡片](previews/light/deepseek.svg) | ![DeepSeek 深色卡片](previews/dark/deepseek.svg) |
+![DeepSeek 浅色卡片](previews/light/deepseek.svg)
+
+![DeepSeek 深色卡片](previews/dark/deepseek.svg)
 
 预览使用真实 GitHub 语言数据。其他公开预览显示 AI 名称，角色原图可从表中查看。本地导入后可生成全部七个带头像的角色卡片，支持浅色和深色主题。
 

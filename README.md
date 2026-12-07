@@ -9,9 +9,9 @@ SVG cards for your GitHub profile. Show your most proficient language, your self
 
 ## Preview
 
-| Light | Dark |
-| --- | --- |
-| ![DeepSeek on the light theme](previews/light/deepseek.svg) | ![DeepSeek on the dark theme](previews/dark/deepseek.svg) |
+![DeepSeek on the light theme](previews/light/deepseek.svg)
+
+![DeepSeek on the dark theme](previews/dark/deepseek.svg)
 
 The cards show real GitHub language data. The other public previews show the AI name, with the character artwork linked in the table. Local import produces avatar cards for all seven characters in both themes.
 

@@ -3,6 +3,7 @@ import { cardFrame, FONT_SIZE, PADDING, SMALL_SIZE, TITLE_SIZE, TITLE_STEP } fro
 
 const MAX_WIDTH = 520;
 const AVATAR_SIZE = 132;
+const AVATAR_WITH_LANGUAGES_SIZE = 212;
 const AVATAR_GAP = 20;
 const VALUE_SIZE = 16;
 const VALUE_STEP = 19;
@@ -36,14 +37,14 @@ function legendColumns(langs, columns) {
   );
 }
 
-function cardWidth(options, langs, avatar) {
+function cardWidth(options, langs, avatarColumn) {
   let width = options.layout === "normal" ? 300 : 310;
   if (!options.hideTitle) width = Math.max(width, 2 * PADDING + measure(options.title, TITLE_SIZE));
   if (options.fields.length) {
     const fieldWidth = Math.max(...options.fields.map(({ label, value }) =>
       Math.max(measure(label, SMALL_SIZE), measure(value, VALUE_SIZE)),
     ));
-    width = Math.max(width, 2 * PADDING + fieldWidth + (avatar ? AVATAR_SIZE + AVATAR_GAP : 0));
+    width = Math.max(width, 2 * PADDING + fieldWidth);
   }
   if (langs.length && options.layout !== "normal") {
     const sideBySide = options.layout === "donut";
@@ -51,7 +52,7 @@ function cardWidth(options, langs, avatar) {
     const innerWidth = preferred + (sideBySide ? CIRCLE_SIZE + 20 : 12);
     width = Math.max(width, 2 * PADDING + innerWidth);
   }
-  return Math.min(MAX_WIDTH, Math.ceil(width));
+  return Math.min(MAX_WIDTH, Math.ceil(width)) + avatarColumn;
 }
 
 function legend(langs, x, y, width, columns) {
@@ -142,12 +143,11 @@ function roundChart(langs, width, y, layout) {
   return { body: chart + key.body, height: sideBySide ? Math.max(CIRCLE_SIZE, keyHeight) : CIRCLE_SIZE + 13 + key.height - 5 };
 }
 
-function profileSection(fields, width, y, avatar) {
-  const textWidth = width - (avatar ? AVATAR_SIZE + AVATAR_GAP : 0);
-  const values = fields.map(({ value }) => wrap(value, textWidth, VALUE_SIZE));
+function profileSection(fields, width, y, minimumHeight) {
+  const values = fields.map(({ value }) => wrap(value, width, VALUE_SIZE));
   const heights = values.map((lines) => 48 + VALUE_STEP * (lines.length - 1));
   const textHeight = heights.reduce((sum, height) => sum + height, 0) - 9;
-  const height = Math.max(textHeight, avatar ? AVATAR_SIZE : 0);
+  const height = Math.max(textHeight, minimumHeight);
   let baseline = y + Math.floor((height - textHeight) / 2) + 11;
 
   const body = fields.map(({ key, label }, i) => {
@@ -159,30 +159,31 @@ function profileSection(fields, width, y, avatar) {
     </g>`;
   }).join("\n");
 
-  const image = avatar
-    ? `<image data-avatar="true" x="${PADDING + width - AVATAR_SIZE}" y="${y + Math.floor((height - AVATAR_SIZE) / 2)}" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" href="${avatar.data}"/>`
-    : "";
-  return { body: body + image, height };
+  return { body, height };
 }
 
 export function renderCard(options, data = [], artwork) {
   const avatar = options.showAvatar ? artwork : undefined;
   const langs = options.layout ? languageDistribution(data, options.langsCount) : [];
-  const width = cardWidth(options, langs, avatar);
+  const avatarSize = avatar ? (options.layout ? AVATAR_WITH_LANGUAGES_SIZE : AVATAR_SIZE) : 0;
+  const avatarColumn = avatar ? avatarSize + AVATAR_GAP : 0;
+  const width = cardWidth(options, langs, avatarColumn);
   const innerWidth = width - PADDING * 2;
+  const contentWidth = innerWidth - avatarColumn;
   const titleLines = options.hideTitle ? [] : wrap(options.title, innerWidth, TITLE_SIZE);
-  let y = titleLines.length ? 54 + (titleLines.length - 1) * TITLE_STEP : 22;
+  const bodyTop = titleLines.length ? 54 + (titleLines.length - 1) * TITLE_STEP : 22;
+  let y = bodyTop;
   let body = "";
 
   if (options.fields.length) {
-    const profile = profileSection(options.fields, innerWidth, y, avatar);
+    const profile = profileSection(options.fields, contentWidth, y, options.layout ? 0 : avatarSize);
     body += profile.body;
     y += profile.height;
   }
 
   if (options.layout) {
     y += 10;
-    body += `<path d="M ${PADDING} ${y} h ${innerWidth}" stroke="currentColor" stroke-opacity=".18"/>`;
+    body += `<path d="M ${PADDING} ${y} h ${contentWidth}" stroke="currentColor" stroke-opacity=".18"/>`;
     y += 26;
     body += svgText("Most Used Languages", PADDING, y, { css: "label" });
     y += 12;
@@ -190,14 +191,20 @@ export function renderCard(options, data = [], artwork) {
     if (!langs.length) {
       chart = { height: 16, body: svgText("No public languages", PADDING, y + 12) };
     } else if (options.layout === "normal") {
-      chart = normalChart(langs, innerWidth, y);
+      chart = normalChart(langs, contentWidth, y);
     } else if (options.layout === "compact") {
-      chart = compactChart(langs, innerWidth, y);
+      chart = compactChart(langs, contentWidth, y);
     } else {
-      chart = roundChart(langs, innerWidth, y, options.layout);
+      chart = roundChart(langs, contentWidth, y, options.layout);
     }
     body += chart.body;
     y += chart.height;
+  }
+
+  if (avatar) {
+    y = Math.max(y, bodyTop + avatarSize);
+    const imageY = bodyTop + Math.floor((y - bodyTop - avatarSize) / 2);
+    body += `<image data-avatar="true" x="${width - PADDING - avatarSize}" y="${imageY}" width="${avatarSize}" height="${avatarSize}" href="${avatar.data}"/>`;
   }
 
   const description = [
