@@ -197,7 +197,6 @@ function activitySection(activity, rank, y, colors) {
       <circle cx="${rankX}" cy="${rankY}" r="${rankRadius}" fill="none" stroke="${colors.title}" stroke-opacity=".18" stroke-width="5"/>
       <circle cx="${rankX}" cy="${rankY}" r="${rankRadius}" fill="none" stroke="${colors.title}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circumference * rank.progress / 100} ${circumference}"/>
       <text x="${rankX}" y="${rankY + 9}" font-size="26" font-weight="700" text-anchor="middle">${rank.level}</text>
-      <text x="${rankX}" y="${rankY + 51}" font-size="${SMALL_SIZE}" text-anchor="middle">Rank</text>
     </g>
     <path d="M350 ${y + 4} v122" stroke="currentColor" stroke-opacity=".18"/>`;
 }
@@ -233,10 +232,13 @@ export function renderCard(options, data = [], artwork, activity) {
   if (options.layout) {
     y += 10;
     body += `<path d="M ${PADDING} ${y} h ${contentWidth}" stroke="currentColor" stroke-opacity=".18"/>`;
-    y += 26;
-    const heading = activity ? { fontSize: TITLE_SIZE, weight: 700, color: options.colors.title } : { css: "label" };
-    body += svgText("Most Used Languages", PADDING, y, heading);
-    y += 12;
+    if (activity) {
+      y += 24;
+    } else {
+      y += 26;
+      body += svgText("Most Used Languages", PADDING, y, { css: "label" });
+      y += 12;
+    }
     let chart;
     if (!langs.length) {
       chart = { height: 16, body: svgText("No public languages", PADDING, y + 12) };

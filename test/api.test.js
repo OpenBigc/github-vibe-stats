@@ -112,10 +112,11 @@ test("profile combines GitHub activity and languages with a right-side portrait"
   assert.equal([...svg.matchAll(/<path aria-hidden="true" fill="#4c71f2"/g)].length, 5);
   assert.match(svg, /data-stat="commits"[^\n]+>212<\/text>/);
   assert.match(svg, /data-rank="B"/);
-  assert.match(svg, /font-size="14" font-weight="700" fill="#2f80ed"[^>]*>Most Proficient Language<\/text>/);
+  assert.doesNotMatch(svg, />Rank<\/text>/);
+  assert.match(svg, /font-size="14" font-weight="700" fill="#2f80ed"[^>]*>Most Used Language<\/text>/);
   assert.match(svg, /font-size="14" font-weight="700" fill="#2f80ed"[^>]*>Most Used AI<\/text>/);
-  assert.match(svg, /font-size="18" font-weight="700" fill="#2f80ed">Most Used Languages<\/text>/);
-  assert.match(svg, /Most Used Languages[\s\S]*data-language="JavaScript"[\s\S]*60\.00%/);
+  assert.doesNotMatch(svg, /Most Proficient Language|>Most Used Languages<\/text>/);
+  assert.match(svg, /data-language="JavaScript"[^\n]*>[\s\S]*60\.00%/);
   const [, width] = svg.match(/<clipPath id="language-bar"><rect x="25" y="\d+" width="(\d+)"/);
   const [, avatarX] = svg.match(/<image data-avatar="true" x="(\d+)"/);
   assert.ok(25 + Number(width) <= Number(avatarX));

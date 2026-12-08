@@ -88,7 +88,7 @@ export function parseOptions(type, params) {
     character,
     colors: cardColors(params),
     fields: [
-      { key: "proficient_language", label: "Most Proficient Language", value: text(params, "proficient_language", 160) ?? "Natural Language" },
+      { key: "proficient_language", label: type === "profile" ? "Most Used Language" : "Most Proficient Language", value: text(params, "proficient_language", 160) ?? "Natural Language" },
       { key: "most_used_ai", label: "Most Used AI", value: character?.name ?? ai },
     ],
     cacheSeconds: integer(params, "cache_seconds", CACHE_TTL.default, CACHE_TTL.min, CACHE_TTL.max),
