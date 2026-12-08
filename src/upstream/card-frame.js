@@ -29,15 +29,14 @@ export function cardFrame({ width, height, title, titleLines, hideBorder, colors
   <title id="card-title">${escapeXml(title)}</title>
   <desc id="card-description">${escapeXml(description)}</desc>
 ${attribution ? "  <metadata>" + escapeXml(attribution) + "</metadata>\n" : ""}  <style>
-    text { font: 400 ${FONT_SIZE}px 'Segoe UI', Ubuntu, sans-serif; fill: ${colors.text}; }
     .header { font-size: ${TITLE_SIZE}px; font-weight: 600; fill: ${colors.title}; }
     .label { font-weight: 600; }
     .legend { font-size: ${SMALL_SIZE}px; }
-    .profile-value { font-size: 16px; font-weight: 600; }
-    .rank { font-size: 26px; font-weight: 700; }
   </style>
 ${defs ? "  " + defs + "\n" : ""}  <rect x=".5" y=".5" rx="4.5" width="${width - 1}" height="${height - 1}" fill="${fill}" stroke="${colors.border}" stroke-opacity="${hideBorder ? 0 : 1}"/>
-  ${header}
-  ${body}
+  <g font-family="Segoe UI, Ubuntu, sans-serif" font-size="${FONT_SIZE}" fill="${colors.text}">
+    ${header}
+    ${body}
+  </g>
 </svg>`;
 }

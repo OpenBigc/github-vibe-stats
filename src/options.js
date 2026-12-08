@@ -60,6 +60,7 @@ function cardColors(params) {
   const theme = Object.hasOwn(themes, name) ? themes[name] : fallback;
   return {
     title: hex(single(params, "title_color")) ?? hex(theme.title_color) ?? hex(fallback.title_color),
+    icon: hex(theme.icon_color) ?? hex(theme.title_color) ?? hex(fallback.icon_color),
     text: hex(single(params, "text_color")) ?? hex(theme.text_color) ?? hex(fallback.text_color),
     background: background(single(params, "bg_color")) ?? background(theme.bg_color) ?? hex(fallback.bg_color),
     border: hex(single(params, "border_color")) ?? hex(theme.border_color) ?? hex(fallback.border_color),

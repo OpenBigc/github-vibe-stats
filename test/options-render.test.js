@@ -85,7 +85,7 @@ test("theme colors, overrides, gradients, and hidden title/border are applied", 
   assert.match(styled, /linearGradient[^>]*rotate\(30/);
   assert.match(styled, /stop-color="#405060"/);
   assert.match(styled, /fill: #abcdef/);
-  assert.match(styled, /fill: #ffffff/);
+  assert.match(styled, /fill="#ffffff"/);
   assert.match(styled, /stroke-opacity="0"/);
   assert.doesNotMatch(styled, /<text class="header"/);
 });

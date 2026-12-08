@@ -1,6 +1,7 @@
 import { escapeXml, measure, wrap } from "./text.js";
 import { cardFrame, FONT_SIZE, PADDING, SMALL_SIZE, TITLE_SIZE, TITLE_STEP } from "./upstream/card-frame.js";
 import { calculateRank } from "./upstream/rank.js";
+import { activityIcons } from "./upstream/activity-icons.js";
 
 const MAX_WIDTH = 520;
 const AVATAR_SIZE = 132;
@@ -20,11 +21,12 @@ const ACTIVITY_FIELDS = [
   ["contributedTo", "Contributed to (last year)"],
 ];
 
-function svgText(text, x, y, { css = "", end = false, available, fontSize = FONT_SIZE } = {}) {
+function svgText(text, x, y, { css = "", end = false, available, fontSize = FONT_SIZE, weight, color } = {}) {
   const fit = available && measure(text, fontSize) > available
     ? ' textLength="' + available + '" lengthAdjust="spacingAndGlyphs"'
     : "";
-  return `<text x="${x}" y="${y}" class="${css}"${end ? ' text-anchor="end"' : ""}${fit}>${escapeXml(text)}</text>`;
+  const emphasis = `${weight ? ` font-weight="${weight}"` : ""}${color ? ` fill="${color}"` : ""}`;
+  return `<text x="${x}" y="${y}" class="${css}" font-size="${fontSize}"${emphasis}${end ? ' text-anchor="end"' : ""}${fit}>${escapeXml(text)}</text>`;
 }
 
 function languageDistribution(data, count) {
@@ -91,7 +93,7 @@ function legend(langs, x, y, width, columns, step = 23, rowMajor = false) {
     return `<g data-language="${escapeXml(lang.name)}">
       <circle cx="${dx + 5}" cy="${dy - 4}" r="5" fill="${lang.color}"/>
       ${svgText(lang.name, dx + 15, dy, { css: "legend label", fontSize: SMALL_SIZE, available: columnWidth - percentageWidth - 26 })}
-      ${svgText(lang.percent, dx + columnWidth - 4, dy, { css: "legend", end: true })}
+      ${svgText(lang.percent, dx + columnWidth - 4, dy, { css: "legend", fontSize: SMALL_SIZE, end: true })}
     </g>`;
   }).join("\n");
   return { body, height: rows * step };
@@ -170,27 +172,29 @@ function profileSection(fields, width, y, minimumHeight, x = PADDING) {
     const labelY = baseline;
     baseline += heights[i];
     return `<g data-field="${key}">
-      ${svgText(label, x, labelY, { css: "legend" })}
-      ${values[i].map((line, lineNumber) => svgText(line, x, labelY + VALUE_STEP * (lineNumber + 1), { css: "profile-value" })).join("")}
+      ${svgText(label, x, labelY, { fontSize: SMALL_SIZE, weight: 600 })}
+      ${values[i].map((line, lineNumber) => svgText(line, x, labelY + VALUE_STEP * (lineNumber + 1), { fontSize: VALUE_SIZE, weight: 700 })).join("")}
     </g>`;
   }).join("\n");
 
   return { body, height };
 }
 
-function activitySection(activity, rank, y, titleColor) {
-  const rankX = 290;
-  const rankY = y + 58;
+function activitySection(activity, rank, y, colors) {
+  const rankX = 294;
+  const rankY = y + 64;
+  const rankRadius = 32;
+  const circumference = 2 * Math.PI * rankRadius;
   const rows = ACTIVITY_FIELDS.map(([key, label], i) => {
-    const baseline = y + 37 + i * 20;
-    return `<g data-stat="${key}">${svgText(label, PADDING, baseline, { css: "legend" })}${svgText(String(activity[key]), 230, baseline, { css: "label", end: true })}</g>`;
+    const baseline = y + 25 + i * 22;
+    return `<g data-stat="${key}"><path aria-hidden="true" fill="${colors.icon}" fill-rule="evenodd" d="${activityIcons[key]}" transform="translate(${PADDING} ${baseline - 12})"/>${svgText(label, PADDING + 25, baseline, { fontSize: 14, weight: 600 })}${svgText(String(activity[key]), 240, baseline, { fontSize: 14, weight: 700, end: true })}</g>`;
   }).join("\n");
   return `${rows}
     <g data-rank="${rank.level}">
-      <circle cx="${rankX}" cy="${rankY}" r="31" fill="none" stroke="${titleColor}" stroke-opacity=".18" stroke-width="4"/>
-      <circle cx="${rankX}" cy="${rankY}" r="31" fill="none" stroke="${titleColor}" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${rank.progress} 100" transform="rotate(-90 ${rankX} ${rankY})"/>
-      <text x="${rankX}" y="${rankY + 9}" class="rank" text-anchor="middle">${rank.level}</text>
-      <text x="${rankX}" y="${rankY + 51}" class="legend" text-anchor="middle">Rank</text>
+      <circle cx="${rankX}" cy="${rankY}" r="${rankRadius}" fill="none" stroke="${colors.title}" stroke-opacity=".18" stroke-width="5"/>
+      <circle cx="${rankX}" cy="${rankY}" r="${rankRadius}" fill="none" stroke="${colors.title}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circumference * rank.progress / 100} ${circumference}"/>
+      <text x="${rankX}" y="${rankY + 9}" font-size="26" font-weight="700" text-anchor="middle">${rank.level}</text>
+      <text x="${rankX}" y="${rankY + 51}" font-size="${SMALL_SIZE}" text-anchor="middle">Rank</text>
     </g>
     <path d="M350 ${y + 4} v122" stroke="currentColor" stroke-opacity=".18"/>`;
 }
@@ -212,9 +216,9 @@ export function renderCard(options, data = [], artwork, activity) {
 
   if (activity) {
     const fieldsX = 377;
-    const fields = profileSection(options.fields, PADDING + contentWidth - fieldsX, y + 26, 0, fieldsX);
-    body = activitySection(activity, rank, y, options.colors.title) + fields.body;
-    y += Math.max(134, 26 + fields.height);
+    const fields = profileSection(options.fields, PADDING + contentWidth - fieldsX, y + 14, 0, fieldsX);
+    body = activitySection(activity, rank, y, options.colors) + fields.body;
+    y += Math.max(134, 14 + fields.height);
   } else if (options.fields.length) {
     const profile = profileSection(options.fields, contentWidth, y, options.layout ? 0 : avatarSize);
     body += profile.body;
@@ -225,7 +229,8 @@ export function renderCard(options, data = [], artwork, activity) {
     y += 10;
     body += `<path d="M ${PADDING} ${y} h ${contentWidth}" stroke="currentColor" stroke-opacity=".18"/>`;
     y += 26;
-    body += svgText("Most Used Languages", PADDING, y, { css: "label" });
+    const heading = activity ? { fontSize: TITLE_SIZE, weight: 700, color: options.colors.title } : { css: "label" };
+    body += svgText("Most Used Languages", PADDING, y, heading);
     y += 12;
     let chart;
     if (!langs.length) {
