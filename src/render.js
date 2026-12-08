@@ -161,18 +161,21 @@ function roundChart(langs, width, y, layout) {
   return { body: chart + key.body, height: sideBySide ? Math.max(CIRCLE_SIZE, keyHeight) : CIRCLE_SIZE + 13 + key.height - 5 };
 }
 
-function profileSection(fields, width, y, minimumHeight, x = PADDING) {
+function profileSection(fields, width, y, minimumHeight, { x = PADDING, labelColor } = {}) {
   const values = fields.map(({ value }) => wrap(value, width, VALUE_SIZE));
   const heights = values.map((lines) => 48 + VALUE_STEP * (lines.length - 1));
   const textHeight = heights.reduce((sum, height) => sum + height, 0) - 9;
   const height = Math.max(textHeight, minimumHeight);
+  const labelStyle = labelColor
+    ? { fontSize: 14, weight: 700, color: labelColor, available: width }
+    : { fontSize: SMALL_SIZE, weight: 600 };
   let baseline = y + Math.floor((height - textHeight) / 2) + 11;
 
   const body = fields.map(({ key, label }, i) => {
     const labelY = baseline;
     baseline += heights[i];
     return `<g data-field="${key}">
-      ${svgText(label, x, labelY, { fontSize: SMALL_SIZE, weight: 600 })}
+      ${svgText(label, x, labelY, labelStyle)}
       ${values[i].map((line, lineNumber) => svgText(line, x, labelY + VALUE_STEP * (lineNumber + 1), { fontSize: VALUE_SIZE, weight: 700 })).join("")}
     </g>`;
   }).join("\n");
@@ -216,7 +219,9 @@ export function renderCard(options, data = [], artwork, activity) {
 
   if (activity) {
     const fieldsX = 377;
-    const fields = profileSection(options.fields, PADDING + contentWidth - fieldsX, y + 14, 0, fieldsX);
+    const fields = profileSection(options.fields, PADDING + contentWidth - fieldsX, y + 14, 0, {
+      x: fieldsX, labelColor: options.colors.title,
+    });
     body = activitySection(activity, rank, y, options.colors) + fields.body;
     y += Math.max(134, 14 + fields.height);
   } else if (options.fields.length) {
